@@ -36,7 +36,11 @@ urlpatterns = [
     path('profile/<int:pk>/', views.public_profile_view, name='public_profile'),
     # Student Dashboard & Profile Edit
     path('dashboard/', views.student_dashboard_view, name='student_dashboard'),
+    path('dashboard/purchases/', views.purchase_history_view, name='purchase_history'),
+    path('dashboard/sales/', views.sales_history_view, name='sales_history'),
     path('my-profile/edit/', views.edit_my_profile_view, name='edit_my_profile'),
+    # Contact Us
+    path('contact/', views.contact_view, name='contact'),
     # Custom Staff Admin Dashboard
     path('staff-admin/', views.staff_admin_dashboard_view, name='staff_admin_dashboard'),
     path('staff-admin/students/', views.staff_admin_students_view, name='staff_admin_students'),

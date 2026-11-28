@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Purchase History - UniMart{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+        <!-- Top breadcrumb / navigation -->
+        <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <a href="{% url 'marketplace:student_dashboard' %}" style="color: #6342ff; font-weight: 600; text-decoration: none; font-size: 14px;">&larr; Back to Dashboard</a>
+                <h1 style="font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 6px;">🛍️ My Purchase & Acquisition History</h1>
+                <p style="color: #64748b; font-size: 14px; margin-top: 4px;">Review all items you have purchased, rented, or acquired via barter exchanges on campus.</p>
+            </div>
+            <div>
+                <span class="badge" style="background-color: #e0f2fe; color: #0369a1; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 9999px;">
+                    {{ purchases_count }} Total Purchased / Acquired
+                </span>
+            </div>
+        </div>
+
+        {% if purchases %}
+        <div class="requests-list" style="display: flex; flex-direction: column; gap: 18px;">
+            {% for req in purchases %}
+            <div class="request-card" style="background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 22px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);">
+                <div class="request-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        {% if req.item.image %}
+                        <img src="{{ req.item.image }}" alt="{{ req.item.title }}" style="width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid #e2e8f0;">
+                        {% else %}
+                        <div style="width: 64px; height: 64px; background: #f1f5f9; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px;">📦</div>
+                        {% endif %}
+                        <div>
+                            <span class="badge badge-subtle" style="font-size: 11px; text-transform: uppercase; font-weight: 700;">{{ req.request_type }}</span>
+                            <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 4px 0;">
+                                <a href="{% url 'marketplace:item_detail' req.item.pk %}" style="color: inherit; text-decoration: none;">{{ req.item.title }}</a>
+                            </h3>
+                            <p style="font-size: 13px; color: #64748b; margin: 0;">Completed Date: <strong>{{ req.updated_at|date:"d M Y, h:i A" }}</strong></p>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="badge" style="background-color: #d1fae5; color: #047857; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 9999px;">
+                            ✅ Deal Completed
+                        </span>
+                        {% if req.request_type == 'buy' or req.request_type == 'rent' %}
+                        <div style="font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 6px;">
+                            ₹{{ req.proposed_price|default:req.item.price }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="request-body" style="padding: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; font-size: 13.5px; color: #334155;">
+                    <div>
+                        <span style="color: #64748b; display: block; font-size: 12px; font-weight: 600; text-transform: uppercase;">Seller</span>
+                        <strong>{{ req.seller.first_name|default:req.seller.username }}</strong>
+                        <span style="color: #64748b; font-size: 12px; display: block;">{{ req.seller.email }}</span>
+                    </div>
+
+                    {% if req.request_type == 'rent' %}
+                    <div>
+                        <span style="color: #64748b; display: block; font-size: 12px; font-weight: 600; text-transform: uppercase;">Rental Duration</span>
+                        <strong>{{ req.rental_start_date|date:"d M Y" }} &rarr; {{ req.rental_end_date|date:"d M Y" }}</strong>
+                    </div>
+                    {% elif req.request_type == 'exchange' and req.offered_item %}
+                    <div>
+                        <span style="color: #64748b; display: block; font-size: 12px; font-weight: 600; text-transform: uppercase;">You Swapped</span>
+                        <a href="{% url 'marketplace:item_detail' req.offered_item.pk %}" style="color: #6342ff; font-weight: 600;">{{ req.offered_item.title }}</a>
+                    </div>
+                    {% endif %}
+
+                    <div>
+                        <span style="color: #64748b; display: block; font-size: 12px; font-weight: 600; text-transform: uppercase;">Review &amp; Rating</span>
+                        {% if req.review %}
+                        <span style="color: #b45309; font-weight: 700;">Rated {{ req.review.rating }}★</span>
+                        <p style="font-size: 12px; color: #475569; margin: 2px 0 0 0; font-style: italic;">"{{ req.review.comment }}"</p>
+                        {% else %}
+                        <span style="color: #94a3b8; font-size: 12.5px;">Not rated yet</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="request-footer" style="padding-top: 14px; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; align-items: center; gap: 10px;">
+                    <a href="{% url 'marketplace:item_detail' req.item.pk %}" class="btn btn-outline btn-sm">View Item</a>
+                    {% if not req.review %}
+                    <a href="{% url 'marketplace:my_requests' %}" class="btn btn-primary btn-sm">⭐ Rate Seller in Sent Requests</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="background: #ffffff; border-radius: 16px; border: 1px dashed #cbd5e1; padding: 60px 20px; text-align: center;">
+            <span style="font-size: 54px;">🛍️</span>
+            <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 12px;">No Completed Purchases Yet</h3>
+            <p style="color: #64748b; max-width: 440px; margin: 8px auto 20px auto; font-size: 14px;">Once a seller accepts your request and completes the transaction, it will be cataloged here in your permanent purchase history.</p>
+            <a href="{% url 'marketplace:buy' %}" class="btn btn-primary">Browse Marketplace</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -102,14 +102,6 @@
                 <!-- Action row -->
                 <div class="request-footer">
                     <a href="{% url 'marketplace:item_detail' req.item.pk %}" class="btn btn-outline btn-sm">View Item</a>
-                    
-                    {% if req.status == 'accepted' %}
-                    <!-- Complete Deal Action -->
-                    <form method="POST" action="{% url 'marketplace:complete_transaction' req.pk %}" style="display: inline;" onsubmit="return confirm('Have you completed the physical inspection, payment, and item handover?');">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-primary btn-sm">✅ Mark Deal Completed</button>
-                    </form>
-                    {% endif %}
 
                     {% if req.status == 'pending' %}
                     <form method="POST" action="{% url 'marketplace:cancel_request' req.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to cancel this request?');">

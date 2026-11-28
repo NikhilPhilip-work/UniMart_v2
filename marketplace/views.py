@@ -433,10 +433,18 @@ def item_detail_view(request, pk):
     """
     Displays full product details. Includes image gallery (item_image),
     seller profile, related listings, and user's pending request status.
-    Active students see available items; the item's seller or staff admins
-    can also view off-market/sold items for moderation & records.
+    Active students see available items; the item's seller, buyers involved
+    in transactions, or staff admins can view off-market/sold items with an
+    off-market warning notice.
     """
-    if request.user.is_authenticated and (request.user.is_staff or Item.objects.filter(pk=pk, seller=request.user).exists()):
+    is_involved = False
+    if request.user.is_authenticated:
+        if request.user.is_staff or Item.objects.filter(pk=pk, seller=request.user).exists():
+            is_involved = True
+        elif TransactionRequest.objects.filter(item_id=pk, buyer=request.user).exists():
+            is_involved = True
+
+    if is_involved:
         item = get_object_or_404(Item.objects.select_related('category', 'seller'), pk=pk)
     else:
         item = get_object_or_404(Item.objects.select_related('category', 'seller'), pk=pk, is_available=1)
@@ -897,19 +905,19 @@ def complete_transaction_view(request, pk):
     """
     Marks an accepted request as 'completed' once the in-person meeting
     and item handover is finished on campus.
-    Either buyer or seller can complete the transaction.
+    STRICT SECURITY: Only the item seller can mark a deal completed.
     Automatically marks the item as is_available=0 (Sold/Rented/Exchanged).
     """
     req_obj = get_object_or_404(TransactionRequest, pk=pk)
 
-    # Security: Only participants can complete
-    if request.user not in [req_obj.buyer, req_obj.seller]:
-        messages.error(request, "Permission denied.")
-        return redirect('marketplace:incoming_requests')
+    # Security: Only the seller can mark the deal as completed
+    if request.user != req_obj.seller:
+        messages.error(request, "Permission denied: Only the seller can mark a deal as completed.")
+        return redirect('marketplace:my_requests' if request.user == req_obj.buyer else 'marketplace:incoming_requests')
 
     if req_obj.status != 'accepted':
-        messages.warning(request, f"Only accepted requests can be marked as completed.")
-        return redirect('marketplace:incoming_requests' if request.user == req_obj.seller else 'marketplace:my_requests')
+        messages.warning(request, "Only accepted requests can be marked as completed.")
+        return redirect('marketplace:incoming_requests')
 
     if request.method == 'POST':
         req_obj.status = 'completed'
@@ -926,7 +934,7 @@ def complete_transaction_view(request, pk):
 
         messages.success(request, f"Deal completed! Item marked as {req_obj.request_type.capitalize()}ed.")
 
-    return redirect('marketplace:incoming_requests' if request.user == req_obj.seller else 'marketplace:my_requests')
+    return redirect('marketplace:incoming_requests')
 
 
 # =========================================================================
@@ -1049,6 +1057,16 @@ def student_dashboard_view(request):
         models.Q(buyer=user) | models.Q(seller=user)
     ).count()
 
+    items_sold_count = TransactionRequest.objects.filter(
+        seller=user,
+        status='completed'
+    ).count()
+
+    items_purchased_count = TransactionRequest.objects.filter(
+        buyer=user,
+        status='completed'
+    ).count()
+
     # Reviews received
     reviews_received = Review.objects.filter(reviewed_user=user).select_related('reviewer').order_by('-created_at')
     avg_rating = reviews_received.aggregate(Avg('rating'))['rating__avg']
@@ -1061,6 +1079,8 @@ def student_dashboard_view(request):
         'pending_incoming_count': pending_incoming_count,
         'pending_sent_count': pending_sent_count,
         'completed_deals_count': completed_deals_count,
+        'items_sold_count': items_sold_count,
+        'items_purchased_count': items_purchased_count,
         'avg_rating': avg_rating_display,
         'review_count': reviews_received.count(),
         'recent_incoming': incoming_requests[:3],
@@ -1068,6 +1088,55 @@ def student_dashboard_view(request):
         'recent_listings': my_listings[:3],
     }
     return render(request, 'marketplace/student_dashboard.html', context)
+
+
+# =========================================================================
+# PURCHASE HISTORY & SALES HISTORY
+# =========================================================================
+@login_required
+def purchase_history_view(request):
+    """
+    Displays the student's complete purchase/rental/exchange acquisition history:
+    all completed transaction requests where the student was the buyer.
+    """
+    purchases = TransactionRequest.objects.filter(
+        buyer=request.user,
+        status='completed'
+    ).select_related('item', 'seller', 'review').order_by('-updated_at')
+
+    context = {
+        'purchases': purchases,
+        'purchases_count': purchases.count(),
+    }
+    return render(request, 'marketplace/purchase_history.html', context)
+
+
+@login_required
+def sales_history_view(request):
+    """
+    Displays the student's complete sales/rental/exchange fulfillment history:
+    all completed transaction requests where the student was the seller.
+    """
+    sales = TransactionRequest.objects.filter(
+        seller=request.user,
+        status='completed'
+    ).select_related('item', 'buyer', 'review').order_by('-updated_at')
+
+    context = {
+        'sales': sales,
+        'sales_count': sales.count(),
+    }
+    return render(request, 'marketplace/sales_history.html', context)
+
+
+# =========================================================================
+# CONTACT US VIEW
+# =========================================================================
+def contact_view(request):
+    """
+    Renders the official UniMart admin contact information page.
+    """
+    return render(request, 'marketplace/contact.html')
 
 
 # =========================================================================

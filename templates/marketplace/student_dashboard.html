@@ -23,7 +23,7 @@
             </div>
         </div>
 
-        <!-- 4 Metric Cards -->
+        <!-- Dashboard Metric & History Cards -->
         <div class="dashboard-metrics-grid">
             <div class="metric-card">
                 <div class="metric-icon" style="background-color: #f3f0ff; color: #4c1d95;">📦</div>
@@ -56,11 +56,29 @@
                 <div class="metric-icon" style="background-color: #ede9fe; color: #5b21b6;">🤝</div>
                 <div>
                     <span class="metric-number">{{ completed_deals_count }}</span>
-                    <span class="metric-label">Deals Completed</span>
+                    <span class="metric-label">Total Deals</span>
                 </div>
                 <span class="metric-link" style="color: #64748b;">
                     {% if avg_rating %}⭐ {{ avg_rating }} ({{ review_count }}){% else %}No rating yet{% endif %}
                 </span>
+            </div>
+
+            <div class="metric-card" style="border-left: 4px solid #10b981;">
+                <div class="metric-icon" style="background-color: #d1fae5; color: #047857;">🏷️</div>
+                <div>
+                    <span class="metric-number">{{ items_sold_count }}</span>
+                    <span class="metric-label">Items Sold</span>
+                </div>
+                <a href="{% url 'marketplace:sales_history' %}" class="metric-link" style="color: #059669; font-weight: 700;">Sales History &rarr;</a>
+            </div>
+
+            <div class="metric-card" style="border-left: 4px solid #3b82f6;">
+                <div class="metric-icon" style="background-color: #e0f2fe; color: #0369a1;">🛍️</div>
+                <div>
+                    <span class="metric-number">{{ items_purchased_count }}</span>
+                    <span class="metric-label">Items Purchased</span>
+                </div>
+                <a href="{% url 'marketplace:purchase_history' %}" class="metric-link" style="color: #0284c7; font-weight: 700;">Purchase History &rarr;</a>
             </div>
         </div>
 

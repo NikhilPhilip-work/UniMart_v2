@@ -61,6 +61,7 @@
                 <li><a href="{% url 'marketplace:rent' %}" class="nav-pill-link {% if request.resolver_match.url_name == 'rent' %}active{% endif %}">Rent</a></li>
                 <li><a href="{% url 'marketplace:exchange' %}" class="nav-pill-link {% if request.resolver_match.url_name == 'exchange' %}active{% endif %}">Exchange</a></li>
                 <li><a href="{% url 'marketplace:about' %}" class="nav-pill-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
+                <li><a href="{% url 'marketplace:contact' %}" class="nav-pill-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a></li>
                 {% endif %}
             </ul>
 
@@ -193,7 +194,7 @@
                 <h4>Help &amp; Support</h4>
                 <ul>
                     <li><a href="{% url 'marketplace:about' %}">FAQs</a></li>
-                    <li><a href="{% url 'marketplace:about' %}">Contact Us</a></li>
+                    <li><a href="{% url 'marketplace:contact' %}">Contact Us</a></li>
                     <li><a href="{% url 'marketplace:about' %}">Terms &amp; Conditions</a></li>
                     <li><a href="{% url 'marketplace:about' %}">Privacy Policy</a></li>
                 </ul>

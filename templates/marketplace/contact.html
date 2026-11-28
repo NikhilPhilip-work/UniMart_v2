@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us - UniMart{% endblock %}
+
+{% block content %}
+<div class="contact-page" style="padding: 48px 0 80px 0; background: #f8fafc;">
+    <div class="container" style="max-width: 900px;">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <span class="badge" style="background-color: #ede9fe; color: #5b21b6; font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 9999px;">Campus Support &amp; Moderation</span>
+            <h1 style="font-size: 32px; font-weight: 800; color: #0f172a; margin-top: 12px;">Contact UniMart Administration</h1>
+            <p style="color: #64748b; font-size: 15px; max-width: 580px; margin: 8px auto 0 auto;">Have questions regarding campus exchanges, account verification, or listing moderation? Reach out directly to the UniMart student coordination team.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-bottom: 40px;">
+            <!-- Email Card -->
+            <div style="background: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 28px 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); text-align: center; display: flex; flex-direction: column; align-items: center;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px;">
+                    ✉️
+                </div>
+                <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Email Administration</h3>
+                <p style="color: #64748b; font-size: 13px; margin-bottom: 16px; flex-grow: 1;">For general inquiries, dispute resolution, and verification support.</p>
+                <a href="mailto:support.unimart@christuniversity.in" style="display: inline-block; max-width: 100%; word-break: break-all; background: #f1f5f9; color: #0f172a; font-weight: 700; font-size: 12.5px; padding: 10px 14px; border-radius: 8px; text-decoration: none; line-height: 1.4; border: 1px solid #e2e8f0;">support.unimart@christuniversity.in</a>
+            </div>
+
+            <!-- Phone / Helpline Card -->
+            <div style="background: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 28px 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); text-align: center; display: flex; flex-direction: column; align-items: center;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: #d1fae5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px;">
+                    📞
+                </div>
+                <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Campus Helpline</h3>
+                <p style="color: #64748b; font-size: 13px; margin-bottom: 16px; flex-grow: 1;">Available Monday to Friday during working campus hours.</p>
+                <a href="tel:+918040129100" style="display: inline-block; max-width: 100%; background: #f1f5f9; color: #0f172a; font-weight: 700; font-size: 12.5px; padding: 10px 14px; border-radius: 8px; text-decoration: none; line-height: 1.4; border: 1px solid #e2e8f0;">+91 80 4012 9100 / Ext. 441</a>
+            </div>
+
+            <!-- Campus Desk Card -->
+            <div style="background: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 28px 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); text-align: center; display: flex; flex-direction: column; align-items: center;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px;">
+                    📍
+                </div>
+                <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Support Desk</h3>
+                <p style="color: #64748b; font-size: 13px; margin-bottom: 16px; flex-grow: 1;">Department of Statistics &amp; Data Science, Central Block</p>
+                <span style="display: inline-block; max-width: 100%; background: #f1f5f9; color: #0f172a; font-weight: 700; font-size: 12.5px; padding: 10px 14px; border-radius: 8px; line-height: 1.4; border: 1px solid #e2e8f0;">CHRIST (Deemed to be University)</span>
+            </div>
+        </div>
+
+        <!-- Campus Safety & Meeting Guideline Notice -->
+        <div style="background: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 28px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);">
+            <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <span>🛡️</span> Campus Exchange &amp; Safety Guidelines
+            </h3>
+            <ul style="color: #475569; font-size: 14px; line-height: 1.8; padding-left: 20px; margin: 0;">
+                <li>Always conduct item handovers and physical inspections in open, well-lit campus landmarks such as the Central Block Foyer, Library Cafeteria, or Kiosk Plaza.</li>
+                <li>Verify Christ University student identity cards before exchanging high-value assets (such as DSLR cameras, scientific calculators, or laptops).</li>
+                <li>Inspect rental items thoroughly before paying daily rates or security deposits.</li>
+                <li>For any fraudulent activity or harassment, immediately notify campus administration using the contact channels above or via the staff admin portal.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
