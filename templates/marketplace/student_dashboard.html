@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <!-- Top Profile Bar -->
+        <div class="dashboard-banner">
+            <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+                <div class="dashboard-avatar">👤</div>
+                <div>
+                    <span class="badge badge-accent">Christ University Student Hub</span>
+                    <h1 style="font-size: 26px; color: #0f172a; margin-top: 4px;">Welcome back, {{ profile.full_name|default:user.username }}!</h1>
+                    <p style="color: #64748b; font-size: 14px;">{{ profile.course|default:"Student" }} &bull; {{ profile.department|default:"Christ (Deemed to be University)" }}</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+                <a href="{% url 'marketplace:list_item' %}" class="btn btn-primary btn-sm">+ List an Item</a>
+                <a href="{% url 'marketplace:edit_my_profile' %}" class="btn btn-outline btn-sm">⚙️ Edit Profile</a>
+                <a href="{% url 'marketplace:public_profile' user.pk %}" class="btn btn-outline btn-sm">View Public Profile</a>
+            </div>
+        </div>
+
+        <!-- 4 Metric Cards -->
+        <div class="dashboard-metrics-grid">
+            <div class="metric-card">
+                <div class="metric-icon" style="background-color: #f3f0ff; color: #4c1d95;">📦</div>
+                <div>
+                    <span class="metric-number">{{ active_listings_count }}</span>
+                    <span class="metric-label">Active Listings</span>
+                </div>
+                <a href="{% url 'marketplace:my_listings' %}" class="metric-link">Manage &rarr;</a>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="background-color: #fef3c7; color: #b45309;">📥</div>
+                <div>
+                    <span class="metric-number">{{ pending_incoming_count }}</span>
+                    <span class="metric-label">Incoming Requests</span>
+                </div>
+                <a href="{% url 'marketplace:incoming_requests' %}" class="metric-link">Review &rarr;</a>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="background-color: #dbeafe; color: #1e40af;">📤</div>
+                <div>
+                    <span class="metric-number">{{ pending_sent_count }}</span>
+                    <span class="metric-label">Sent Requests</span>
+                </div>
+                <a href="{% url 'marketplace:my_requests' %}" class="metric-link">Track &rarr;</a>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon" style="background-color: #ede9fe; color: #5b21b6;">🤝</div>
+                <div>
+                    <span class="metric-number">{{ completed_deals_count }}</span>
+                    <span class="metric-label">Deals Completed</span>
+                </div>
+                <span class="metric-link" style="color: #64748b;">
+                    {% if avg_rating %}⭐ {{ avg_rating }} ({{ review_count }}){% else %}No rating yet{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Two Column Activity Feed -->
+        <div class="dashboard-activity-grid">
+            <!-- Left: Incoming Requests Needing Attention -->
+            <div class="activity-panel">
+                <div class="panel-header">
+                    <h3>Incoming Proposals ({{ pending_incoming_count }} Pending)</h3>
+                    <a href="{% url 'marketplace:incoming_requests' %}">View All</a>
+                </div>
+
+                {% if recent_incoming %}
+                <div class="panel-list">
+                    {% for req in recent_incoming %}
+                    <div class="panel-item">
+                        <div>
+                            <strong>{{ req.item.title }}</strong>
+                            <p style="font-size: 13px; color: #64748b;">From: {{ req.buyer.first_name|default:req.buyer.username }} &bull; {{ req.request_type|upper }}</p>
+                        </div>
+                        <div>
+                            {% if req.status == 'pending' %}
+                            <a href="{% url 'marketplace:incoming_requests' %}" class="btn btn-primary btn-sm" style="font-size: 12px; padding: 4px 10px;">Action</a>
+                            {% else %}
+                            <span class="status-indicator status-active">{{ req.status|capfirst }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #94a3b8; font-size: 14px; text-align: center; padding: 30px 0;">No incoming requests right now.</p>
+                {% endif %}
+            </div>
+
+            <!-- Right: My Recent Listings -->
+            <div class="activity-panel">
+                <div class="panel-header">
+                    <h3>My Recent Listings</h3>
+                    <a href="{% url 'marketplace:my_listings' %}">View All</a>
+                </div>
+
+                {% if recent_listings %}
+                <div class="panel-list">
+                    {% for item in recent_listings %}
+                    <div class="panel-item">
+                        <div>
+                            <strong>{{ item.title }}</strong>
+                            <p style="font-size: 13px; color: #64748b;">{{ item.category.name }} &bull; ₹{{ item.price }}</p>
+                        </div>
+                        <div>
+                            <a href="{% url 'marketplace:edit_item' item.pk %}" class="btn btn-outline btn-sm" style="font-size: 12px; padding: 4px 10px;">Edit</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #94a3b8; font-size: 14px; text-align: center; padding: 30px 0;">You haven't listed any items yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

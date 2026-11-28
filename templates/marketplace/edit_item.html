@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Listing - {{ item.title }} - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container list-item-container">
+        <a href="{% url 'marketplace:my_listings' %}" class="btn btn-outline btn-sm" style="margin-bottom: 20px;">&larr; Back to My Listings</a>
+
+        <div class="form-card">
+            <!-- Header -->
+            <div class="text-center" style="margin-bottom: 30px;">
+                <span class="badge badge-accent">Manage Listing</span>
+                <h2>Edit Listing</h2>
+                <p style="color: #64748b; font-size: 14px;">Update details, adjust pricing, or upload additional photos</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="listing-form" id="editListingForm">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <!-- STEP 1: LISTING TYPE -->
+                <div class="form-section">
+                    <h3 class="form-section-title">1. Listing Type</h3>
+                    
+                    <div class="type-selection-grid">
+                        <label class="type-card" id="cardBuy">
+                            <input type="radio" name="listing_type" value="buy" {% if form.listing_type.value == 'buy' %}checked{% endif %} onchange="updateListingTypeUI()">
+                            <span class="type-card-icon">💵</span>
+                            <div class="type-card-info">
+                                <strong>Buy</strong>
+                                <small>Fixed asking price</small>
+                            </div>
+                        </label>
+
+                        <label class="type-card" id="cardRent">
+                            <input type="radio" name="listing_type" value="rent" {% if form.listing_type.value == 'rent' %}checked{% endif %} onchange="updateListingTypeUI()">
+                            <span class="type-card-icon">⏱️</span>
+                            <div class="type-card-info">
+                                <strong>Rent</strong>
+                                <small>Hourly / daily / term rate</small>
+                            </div>
+                        </label>
+
+                        <label class="type-card" id="cardExchange">
+                            <input type="radio" name="listing_type" value="exchange" {% if form.listing_type.value == 'exchange' %}checked{% endif %} onchange="updateListingTypeUI()">
+                            <span class="type-card-icon">🔄</span>
+                            <div class="type-card-info">
+                                <strong>Exchange</strong>
+                                <small>Direct item swap</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- STEP 2: ITEM INFORMATION -->
+                <div class="form-section">
+                    <h3 class="form-section-title">2. Item Information</h3>
+
+                    <div class="form-group">
+                        <label for="id_title">Item Title <span class="required">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <span class="field-error">{{ form.title.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_description">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <span class="field-error">{{ form.description.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="id_category">Category <span class="required">*</span></label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                            <span class="field-error">{{ form.category.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_condition">Condition <span class="required">*</span></label>
+                            {{ form.condition }}
+                            {% if form.condition.errors %}
+                            <span class="field-error">{{ form.condition.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Current Photos -->
+                    {% if existing_images %}
+                    <div class="form-group">
+                        <label>Existing Photos ({{ existing_images.count }}/5)</label>
+                        <div class="preview-grid">
+                            {% for img in existing_images %}
+                            <div class="preview-thumb">
+                                <img src="{{ img.image_path }}" alt="Photo {{ forloop.counter }}">
+                                <span class="preview-badge">Saved</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Upload additional Photos -->
+                    <div class="form-group">
+                        <label for="imageUpload">Add More Photos <span style="font-weight: 400; color: #64748b;">(Up to 5 total)</span></label>
+                        <input type="file" name="images" id="imageUpload" class="form-input" multiple accept="image/*" onchange="previewImages(event)">
+                        <div id="imagePreviewContainer" class="preview-grid"></div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: LISTING-SPECIFIC INFO -->
+                <div class="form-section">
+                    <h3 class="form-section-title">3. Listing-Specific Information</h3>
+
+                    <!-- Buy Box -->
+                    <div id="boxBuy" class="listing-box">
+                        <div class="form-group">
+                            <label for="id_price">Asking Price (₹) <span class="required">*</span></label>
+                            {{ form.price }}
+                            {% if form.price.errors %}
+                            <span class="field-error">{{ form.price.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Rent Box -->
+                    <div id="boxRent" class="listing-box" style="display: none;">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="id_rent_rate">Rental Rate (₹) <span class="required">*</span></label>
+                                {{ form.rent_rate }}
+                                {% if form.rent_rate.errors %}
+                                <span class="field-error">{{ form.rent_rate.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_rent_duration">Duration <span class="required">*</span></label>
+                                {{ form.rent_duration }}
+                                {% if form.rent_duration.errors %}
+                                <span class="field-error">{{ form.rent_duration.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exchange Box -->
+                    <div id="boxExchange" class="listing-box" style="display: none;">
+                        <div class="form-group">
+                            <label for="id_exchange_for">What do you want in return? <span class="required">*</span></label>
+                            {{ form.exchange_for }}
+                            {% if form.exchange_for.errors %}
+                            <span class="field-error">{{ form.exchange_for.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Save Changes</button>
+                    <a href="{% url 'marketplace:my_listings' %}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+function updateListingTypeUI() {
+    const radios = document.querySelectorAll('input[name="listing_type"]');
+    let selected = 'buy';
+    radios.forEach(r => {
+        if (r.checked) selected = r.value;
+    });
+
+    document.getElementById('cardBuy').classList.toggle('active', selected === 'buy');
+    document.getElementById('cardRent').classList.toggle('active', selected === 'rent');
+    document.getElementById('cardExchange').classList.toggle('active', selected === 'exchange');
+
+    document.getElementById('boxBuy').style.display = (selected === 'buy') ? 'block' : 'none';
+    document.getElementById('boxRent').style.display = (selected === 'rent') ? 'block' : 'none';
+    document.getElementById('boxExchange').style.display = (selected === 'exchange') ? 'block' : 'none';
+}
+
+function previewImages(event) {
+    const container = document.getElementById('imagePreviewContainer');
+    container.innerHTML = '';
+    const files = event.target.files;
+
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const thumb = document.createElement('div');
+            thumb.className = 'preview-thumb';
+            thumb.innerHTML = `<img src="${e.target.result}" alt="New Photo"><span class="preview-badge">+New</span>`;
+            container.appendChild(thumb);
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', updateListingTypeUI);
+</script>
+{% endblock %}

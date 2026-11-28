@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Us - UniMart{% endblock %}
+
+{% block content %}
+<div class="about-page">
+    <!-- 1. Header Section: Clean, Compact, Unified Theme (No Image, No Subtitle) -->
+    <header class="about-hero-header">
+        <!-- Background Fluid Curved Waves -->
+        <div class="hub-bg-waves" aria-hidden="true">
+            <svg class="hub-wave-shape hub-wave-left" viewBox="0 0 340 300" fill="none" preserveAspectRatio="none">
+                <path d="M-40,-30 C80,40 140,150 50,250 C20,280 -20,300 -60,310 Z" fill="rgba(196, 181, 253, 0.42)"/>
+                <path d="M-60,50 C50,90 100,190 30,280 Z" fill="rgba(167, 139, 250, 0.22)"/>
+            </svg>
+            <svg class="hub-wave-shape hub-wave-right" viewBox="0 0 460 340" fill="none" preserveAspectRatio="none">
+                <path d="M460,-40 C310,20 220,120 280,210 C340,290 260,330 220,360 L460,360 Z" fill="rgba(216, 180, 254, 0.38)"/>
+                <path d="M460,40 C350,90 280,180 330,250 C380,310 330,350 290,370 L460,370 Z" fill="rgba(196, 181, 253, 0.28)"/>
+            </svg>
+            <div class="hub-ambient-glow"></div>
+        </div>
+
+        <!-- Floating Sparkles & Dots -->
+        <div class="hub-floating-dot hub-dot-left" aria-hidden="true"></div>
+        <div class="hub-floating-dot hub-dot-right" aria-hidden="true"></div>
+        <span class="hub-floating-sparkle hub-sparkle-1" aria-hidden="true">✦</span>
+        <span class="hub-floating-sparkle hub-sparkle-2" aria-hidden="true">✦</span>
+
+        <div class="container text-center about-hero-content">
+            <div class="hub-pill-badge">
+                <span class="sparkle" aria-hidden="true">✨</span>
+                <span>Our Concept & Mission</span>
+            </div>
+            <h1 class="hub-title">About <span class="text-gradient">UniMart</span></h1>
+            <span class="hub-tagline-quote">"Built by Christites, for Christites."</span>
+        </div>
+
+        <!-- Smooth Curved Wave Transition to Content -->
+        <div class="hub-wave-divider" aria-hidden="true">
+            <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+                <path fill="#ffffff" d="M0,28 C320,65 580,5 920,40 C1180,68 1350,15 1440,30 L1440,60 L0,60 Z"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Main About Content Sections -->
+    <main class="about-main-content">
+        <div class="container">
+            <!-- 2. Two-Column Split: Left Paragraph (What is UniMart?) | Right Card (What Problem Does It Solve?) -->
+            <section class="about-overview-grid">
+                <!-- Left: Clean Narrative Paragraph (Not a boxed card) -->
+                <div class="about-narrative-col">
+                    <span class="about-kicker">THE STORY & VISION</span>
+                    <h2 class="about-section-heading">What is UniMart?</h2>
+                    <p class="about-narrative-lead">
+                        UniMart is a dedicated campus-first marketplace created specifically for the Christ University community.
+                    </p>
+                    <p class="about-narrative-body">
+                        Every semester, thousands of textbooks, scientific calculators, lab coats, drafters, and cycles sit unused in dorms and PGs while new batches spend thousands purchasing them brand new. 
+                        UniMart connects students directly to <strong>buy</strong>, <strong>rent</strong>, and <strong>exchange</strong> pre-owned academic resources and daily lifestyle essentials safely inside the campus perimeter.
+                    </p>
+
+                    <div class="about-quick-badges">
+                        <span class="about-pill-chip">🛡️ 100% Student Verified</span>
+                        <span class="about-pill-chip">⚡ Zero Platform Fees</span>
+                        <span class="about-pill-chip">🌿 Eco-Friendly Reuse</span>
+                    </div>
+                </div>
+
+                <!-- Right: What Problem Does It Solve? Micro-cards -->
+                <div class="about-problem-col">
+                    <div class="about-problem-card">
+                        <div class="problem-card-header">
+                            <span class="problem-icon">💡</span>
+                            <div>
+                                <h3 class="problem-card-title">What Problem Does It Solve?</h3>
+                                <p class="problem-card-subtitle">Addressing common challenges Christites face every semester</p>
+                            </div>
+                        </div>
+
+                        <div class="problem-items-stack">
+                            <div class="problem-item">
+                                <div class="problem-item-icon">💸</div>
+                                <div class="problem-item-text">
+                                    <strong>Expensive Semester Essentials</strong>
+                                    <p>Brand-new course textbooks, lab equipment, and scientific calculators are costly, especially when required for only a single term.</p>
+                                </div>
+                            </div>
+
+                            <div class="problem-item">
+                                <div class="problem-item-icon">📦</div>
+                                <div class="problem-item-text">
+                                    <strong>Unused Resources Left Behind</strong>
+                                    <p>Students regularly hold onto quality books, furniture, and gadgets they no longer need with no easy, direct way to pass them on.</p>
+                                </div>
+                            </div>
+
+                            <div class="problem-item">
+                                <div class="problem-item-icon">🔍</div>
+                                <div class="problem-item-text">
+                                    <strong>Difficulty Connecting on Campus</strong>
+                                    <p>Generic external marketplaces lack campus trust, charge hefty fees, and require risky courier shipments instead of simple on-campus handovers.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. The Three Pillars of UniMart -->
+            <section class="about-pillars-section">
+                <div class="text-center section-header-compact">
+                    <span class="about-kicker">CORE CAPABILITIES</span>
+                    <h2 class="about-section-heading">The Three Pillars of UniMart</h2>
+                    <p class="about-section-subtext">Flexible options tailored to how college students actually live and learn.</p>
+                </div>
+
+                <div class="about-pillars-grid">
+                    <!-- Pillar 1: Buy -->
+                    <div class="pillar-glass-card pillar-buy">
+                        <div class="pillar-badge">
+                            <span>🛍️</span> Buy Hub
+                        </div>
+                        <h3 class="pillar-quote">"Find It. Buy It. Love It."</h3>
+                        <p class="pillar-description">
+                            Purchase pre-owned textbooks, laptops, electronics, sports goods, and hostel furniture directly from seniors and peers at pocket-friendly student prices.
+                        </p>
+                        <a href="{% url 'marketplace:buy' %}" class="pillar-link">Explore Buy Hub &rarr;</a>
+                    </div>
+
+                    <!-- Pillar 2: Rent -->
+                    <div class="pillar-glass-card pillar-rent">
+                        <div class="pillar-badge">
+                            <span>⏱️</span> Rental Hub
+                        </div>
+                        <h3 class="pillar-quote">"Everything You Need, Just for a While."</h3>
+                        <p class="pillar-description">
+                            Access lab coats, graphic calculators, sports gear, and cameras affordably per day, week, or entire semester without purchasing full-price items.
+                        </p>
+                        <a href="{% url 'marketplace:rent' %}" class="pillar-link">Browse Rentals &rarr;</a>
+                    </div>
+
+                    <!-- Pillar 3: Exchange -->
+                    <div class="pillar-glass-card pillar-exchange">
+                        <div class="pillar-badge">
+                            <span>🔄</span> Exchange Hub
+                        </div>
+                        <h3 class="pillar-quote">"Swap What You Have. Get What You Need."</h3>
+                        <p class="pillar-description">
+                            Experience direct peer-to-peer barter. Trade textbooks from last semester for the ones you need this term, with zero money exchanged.
+                        </p>
+                        <a href="{% url 'marketplace:exchange' %}" class="pillar-link">Start Swapping &rarr;</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. How It Works (Connected 3-Step Flow) -->
+            <section class="about-steps-section">
+                <div class="text-center section-header-compact">
+                    <span class="about-kicker">SIMPLE & FAST</span>
+                    <h2 class="about-section-heading">How UniMart Works</h2>
+                    <p class="about-section-subtext">From listing to campus handover in three easy steps.</p>
+                </div>
+
+                <div class="about-steps-grid">
+                    <div class="about-step-card">
+                        <div class="about-step-num">01</div>
+                        <h4 class="about-step-title">Discover or Post</h4>
+                        <p class="about-step-desc">Browse campus listings by category or list your unused belongings in under 60 seconds with photos and details.</p>
+                    </div>
+
+                    <div class="about-step-connector" aria-hidden="true">&rarr;</div>
+
+                    <div class="about-step-card">
+                        <div class="about-step-num">02</div>
+                        <h4 class="about-step-title">Connect on Campus</h4>
+                        <p class="about-step-desc">Send a buy request, rental booking, or swap proposal. Agree on terms directly through structured platform flows.</p>
+                    </div>
+
+                    <div class="about-step-connector" aria-hidden="true">&rarr;</div>
+
+                    <div class="about-step-card">
+                        <div class="about-step-num">03</div>
+                        <h4 class="about-step-title">Meet & Transact</h4>
+                        <p class="about-step-desc">Meet up in public university spots like the cafeteria or library foyer to inspect the item, pay via UPI/cash, and complete the trade.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Campus Safety & Meetup Guide -->
+            <section class="about-safety-section">
+                <div class="about-safety-card">
+                    <div class="safety-card-content">
+                        <div class="safety-badge">🛡️ Campus Safety Guidelines</div>
+                        <h3 class="safety-title">Safe & Trusted Student Transactions</h3>
+                        <p class="safety-subtext">Because UniMart is built for Christ University, transacting is safe, local, and straightforward. Always keep these best practices in mind:</p>
+                        
+                        <div class="safety-grid">
+                            <div class="safety-point">
+                                <span class="safety-check">✓</span>
+                                <div>
+                                    <strong>Meet in Busy Public Areas</strong>
+                                    <p>Arrange handovers in familiar campus spots such as the Central Block cafeteria, Library entrance, or Bird Park during university hours.</p>
+                                </div>
+                            </div>
+
+                            <div class="safety-point">
+                                <span class="safety-check">✓</span>
+                                <div>
+                                    <strong>Inspect Before You Pay</strong>
+                                    <p>Always inspect book editions, calculator screens, or gadget functionality in person before completing your payment.</p>
+                                </div>
+                            </div>
+
+                            <div class="safety-point">
+                                <span class="safety-check">✓</span>
+                                <div>
+                                    <strong>Verify Student Identity</strong>
+                                    <p>Feel free to verify student ID or register with your Christ student credentials for full peace of mind.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Frequently Asked Questions (FAQ) -->
+            <section class="about-faq-section">
+                <div class="text-center section-header-compact">
+                    <span class="about-kicker">QUESTIONS & ANSWERS</span>
+                    <h2 class="about-section-heading">Frequently Asked Questions</h2>
+                    <p class="about-section-subtext">Everything you need to know about buying, renting, and swapping on UniMart.</p>
+                </div>
+
+                <div class="about-faq-list">
+                    <details class="about-faq-item" open>
+                        <summary class="faq-question">
+                            <span>Who can use UniMart?</span>
+                            <span class="faq-toggle-icon">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            <p>UniMart is exclusively designed for students and staff of Christ University. All listings and handovers happen directly on campus between verified university community members.</p>
+                        </div>
+                    </details>
+
+                    <details class="about-faq-item">
+                        <summary class="faq-question">
+                            <span>How do payments and transactions work?</span>
+                            <span class="faq-toggle-icon">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            <p>UniMart charges zero platform fees or commissions. When you agree to purchase or rent an item, you meet the student seller in person on campus and pay directly through UPI or cash after inspecting the item.</p>
+                        </div>
+                    </details>
+
+                    <details class="about-faq-item">
+                        <summary class="faq-question">
+                            <span>Can I list an item for rental or barter exchange instead of selling?</span>
+                            <span class="faq-toggle-icon">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            <p>Yes! When clicking "+ List an Item", simply choose your preferred listing type: <strong>Sell</strong> (one-time purchase), <strong>Rent</strong> (short-term rate per day, week, or semester), or <strong>Exchange</strong> (specifying what you want to swap it for).</p>
+                        </div>
+                    </details>
+
+                    <details class="about-faq-item">
+                        <summary class="faq-question">
+                            <span>What categories of items are permitted on UniMart?</span>
+                            <span class="faq-toggle-icon">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            <p>Permitted items include textbooks, study materials, calculators, laptops, lab coats, drawing kits, sports & fitness gear, furniture, cycles, and other day-to-day student essentials. Commercial sales and prohibited goods are strictly disallowed.</p>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- 7. Bottom CTA Card Banner -->
+            <section class="about-cta-section">
+                <div class="about-cta-card">
+                    <div class="cta-card-content text-center">
+                        <span class="cta-pill">🚀 Ready to Get Started?</span>
+                        <h2 class="cta-title">Join the Christ University Campus Marketplace Today</h2>
+                        <p class="cta-subtitle">Find college essentials at student prices, or declutter your room and earn cash.</p>
+                        <div class="cta-actions">
+                            <a href="{% url 'marketplace:home' %}" class="btn btn-light btn-lg cta-btn-white">Explore Marketplace</a>
+                            <a href="{% url 'marketplace:list_item' %}" class="btn btn-outline-light btn-lg cta-btn-glass">+ List an Item Now</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Layered Purple Bottom Waves above Footer -->
+        <div class="buy-bottom-waves" aria-hidden="true">
+            <svg viewBox="0 0 1440 140" preserveAspectRatio="none">
+                <path fill="rgba(139, 92, 246, 0.12)" d="M0,80 C360,140 700,20 1080,75 C1260,105 1370,50 1440,65 L1440,140 L0,140 Z"></path>
+                <path fill="rgba(124, 58, 237, 0.20)" d="M0,105 C280,50 620,135 960,85 C1200,45 1360,110 1440,95 L1440,140 L0,140 Z"></path>
+            </svg>
+        </div>
+    </main>
+</div>
+{% endblock %}

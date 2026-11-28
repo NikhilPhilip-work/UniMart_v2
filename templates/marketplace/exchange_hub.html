@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Exchange Hub - UniMart V2{% endblock %}
+
+{% block content %}
+<div class="buy-hub-page exchange-hub-page">
+    <!-- A. Page Header: Split Layout (3D Students on Left, Text/Tagline/Search on Right) -->
+    <header class="hub-split-header">
+        <!-- Background Fluid Curved Waves -->
+        <div class="hub-bg-waves" aria-hidden="true">
+            <svg class="hub-wave-shape hub-wave-left" viewBox="0 0 340 300" fill="none" preserveAspectRatio="none">
+                <path d="M-40,-30 C80,40 140,150 50,250 C20,280 -20,300 -60,310 Z" fill="rgba(196, 181, 253, 0.42)"/>
+                <path d="M-60,50 C50,90 100,190 30,280 Z" fill="rgba(167, 139, 250, 0.22)"/>
+            </svg>
+            <svg class="hub-wave-shape hub-wave-right" viewBox="0 0 460 340" fill="none" preserveAspectRatio="none">
+                <path d="M460,-40 C310,20 220,120 280,210 C340,290 260,330 220,360 L460,360 Z" fill="rgba(216, 180, 254, 0.38)"/>
+                <path d="M460,40 C350,90 280,180 330,250 C380,310 330,350 290,370 L460,370 Z" fill="rgba(196, 181, 253, 0.28)"/>
+            </svg>
+            <div class="hub-ambient-glow"></div>
+        </div>
+
+        <!-- Floating Decorative Dots & Sparkles -->
+        <div class="hub-floating-dot hub-dot-left" aria-hidden="true"></div>
+        <div class="hub-floating-dot hub-dot-right" aria-hidden="true"></div>
+        <span class="hub-floating-sparkle hub-sparkle-1" aria-hidden="true">✦</span>
+        <span class="hub-floating-sparkle hub-sparkle-2" aria-hidden="true">✦</span>
+
+        <div class="container">
+            <!-- Split Grid with reverse class: 3D Art on Left, Text/Search on Right -->
+            <div class="hub-split-grid reverse">
+                <!-- Left Column: 3D Student Peer Exchange Artwork -->
+                <div class="hub-hero-img-col">
+                    <img src="{% static 'images/ui/exchange_3d_students.png' %}" alt="Student Exchange 3D" class="hub-hero-3d-img" aria-hidden="true">
+                </div>
+
+                <!-- Right Column: Badge, Title, Tagline, Subtitle, Search -->
+                <div class="hub-hero-text-col">
+                    <div class="hub-pill-badge">
+                        <span class="sparkle" aria-hidden="true">🔄</span>
+                        <span>Student Peer-to-Peer Barter</span>
+                    </div>
+
+                    <h1 class="hub-title">Exchange <span class="text-gradient">Hub</span></h1>
+                    <span class="hub-tagline-quote">"Swap What You Have. Get What You Need."</span>
+                    <p class="hub-subtitle" style="margin-left: 0; margin-right: 0;">
+                        Trade textbooks, electronics, and essentials directly with fellow Christites.
+                    </p>
+
+                    <!-- Pill Search Bar -->
+                    <div class="hub-search-wrapper">
+                        <form method="GET" action="{% url 'marketplace:exchange' %}" class="hub-search-form">
+                            <span class="hub-search-icon" aria-hidden="true">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                            </span>
+                            <input type="text" name="q" value="{{ selected_q }}" class="hub-search-input" placeholder="Search exchange items (textbooks, calculators, drafters)..." autocomplete="off">
+                            
+                            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                            {% if selected_exchange_for %}<input type="hidden" name="exchange_for" value="{{ selected_exchange_for }}">{% endif %}
+                            {% if selected_condition %}<input type="hidden" name="condition" value="{{ selected_condition }}">{% endif %}
+                            {% if selected_sort %}<input type="hidden" name="sort" value="{{ selected_sort }}">{% endif %}
+
+                            <button type="submit" class="hub-search-btn">Search</button>
+                            {% if selected_q %}
+                            <a href="{% url 'marketplace:exchange' %}" class="hub-search-clear" title="Clear search query">&times;</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smooth Curved Wave Transition to Content -->
+        <div class="hub-wave-divider" aria-hidden="true">
+            <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+                <path fill="#ffffff" d="M0,28 C320,65 580,5 920,40 C1180,68 1350,15 1440,30 L1440,60 L0,60 Z"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- B. Layout: Filter Sidebar + Products Grid (Exact 2-column matching Buy Hub) -->
+    <section class="buy-catalog-section">
+        <div class="container">
+            <div class="catalog-layout">
+                <!-- Filter Sidebar -->
+                <aside class="filter-sidebar-wrapper">
+                    <div class="hub-filter-card">
+                        <div class="hub-filter-header">
+                            <h3>Exchange Filters</h3>
+                            <a href="{% url 'marketplace:exchange' %}" class="hub-clear-link">Clear Filters</a>
+                        </div>
+
+                        <form method="GET" action="{% url 'marketplace:exchange' %}" id="filterForm">
+                            {% if selected_q %}
+                            <input type="hidden" name="q" value="{{ selected_q }}">
+                            {% endif %}
+
+                            <!-- Category -->
+                            <div class="hub-filter-group">
+                                <label class="hub-filter-label">Category</label>
+                                <select name="category" class="hub-filter-select" onchange="this.form.submit()">
+                                    <option value="">All Categories</option>
+                                    {% for cat in categories %}
+                                    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Desired Item / Looking For Trade Target -->
+                            <div class="hub-filter-group">
+                                <label class="hub-filter-label">Looking For (Trade Target)</label>
+                                <input type="text" name="exchange_for" value="{{ selected_exchange_for }}" placeholder="e.g. Drafter, Running Shoes..." class="hub-filter-input">
+                            </div>
+
+                            <!-- Condition -->
+                            <div class="hub-filter-group">
+                                <label class="hub-filter-label">Condition</label>
+                                <select name="condition" class="hub-filter-select" onchange="this.form.submit()">
+                                    <option value="">Any Condition</option>
+                                    <option value="New" {% if selected_condition == 'New' %}selected{% endif %}>New</option>
+                                    <option value="Like New" {% if selected_condition == 'Like New' %}selected{% endif %}>Like New</option>
+                                    <option value="Good" {% if selected_condition == 'Good' %}selected{% endif %}>Good</option>
+                                    <option value="Fair" {% if selected_condition == 'Fair' %}selected{% endif %}>Fair</option>
+                                </select>
+                            </div>
+
+                            <!-- Sort By -->
+                            <div class="hub-filter-group">
+                                <label class="hub-filter-label">Sort By</label>
+                                <select name="sort" class="hub-filter-select" onchange="this.form.submit()">
+                                    <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+                                    <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="hub-apply-btn">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                                </svg>
+                                Apply Filters
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- List for Exchange CTA -->
+                    <div style="margin-top: 14px;">
+                        <a href="{% url 'marketplace:list_item' %}?type=exchange" class="btn btn-outline btn-block" style="border-radius: 9999px; font-weight: 700; padding: 10px 16px; border: 1.5px solid #6342ff; color: #6342ff; background: #ffffff; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <span>🔄</span> List an Item to Swap
+                        </a>
+                    </div>
+                </aside>
+
+                <!-- Product Grid Section -->
+                <div class="catalog-content">
+                    <div class="hub-results-toolbar">
+                        <span class="hub-results-count">Showing {{ total_count }} exchange item{{ total_count|pluralize }}</span>
+                    </div>
+
+                    {% if page_obj %}
+                    <div class="products-grid">
+                        {% for item in page_obj %}
+                            {% include "marketplace/components/product_card.html" with item=item %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <div class="pagination">
+                        {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}&q={{ selected_q }}&category={{ selected_category }}&exchange_for={{ selected_exchange_for }}&condition={{ selected_condition }}&sort={{ selected_sort }}" class="page-link">&laquo; Prev</a>
+                        {% endif %}
+
+                        <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                        {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}&q={{ selected_q }}&category={{ selected_category }}&exchange_for={{ selected_exchange_for }}&condition={{ selected_condition }}&sort={{ selected_sort }}" class="page-link">Next &raquo;</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% else %}
+                    <!-- Modern Empty State matching Mockup -->
+                    <div class="empty-state text-center" style="background: #ffffff; border: 1.5px dashed #e2e8f0; border-radius: 20px; padding: 48px 24px; margin-top: 10px;">
+                        <span class="empty-icon" style="font-size: 44px;">🔄</span>
+                        <h3 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 14px 0 6px 0;">No exchange items available</h3>
+                        <p style="color: #64748b; font-size: 14px; max-width: 440px; margin: 0 auto 20px auto;">No listings matched your swap search. Have something you want to trade with a classmate? List it now!</p>
+                        <a href="{% url 'marketplace:list_item' %}?type=exchange" class="btn btn-primary" style="border-radius: 9999px; padding: 10px 24px; font-weight: 700;">+ Post an Item for Exchange</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Layered Purple Bottom Waves above Footer -->
+        <div class="buy-bottom-waves" aria-hidden="true">
+            <svg viewBox="0 0 1440 140" preserveAspectRatio="none">
+                <path fill="rgba(139, 92, 246, 0.12)" d="M0,80 C360,140 700,20 1080,75 C1260,105 1370,50 1440,65 L1440,140 L0,140 Z"></path>
+                <path fill="rgba(124, 58, 237, 0.20)" d="M0,105 C280,50 620,135 960,85 C1200,45 1360,110 1440,95 L1440,140 L0,140 Z"></path>
+            </svg>
+        </div>
+    </section>
+</div>
+{% endblock %}

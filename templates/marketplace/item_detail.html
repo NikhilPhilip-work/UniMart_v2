@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} - UniMart V2{% endblock %}
+
+{% block content %}
+<div class="item-detail-page">
+    <div class="container detail-container">
+        <!-- Breadcrumb / Back button -->
+        <div class="detail-nav-row">
+            <a href="javascript:history.back()" class="btn-back-pill">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to Listings</span>
+            </a>
+        </div>
+
+        {% if item.is_available == 0 %}
+        <!-- Inactive / Sold Banner -->
+        <div class="alert alert-warning off-market-alert">
+            <div>
+                <strong>⚠️ Off-Market Listing:</strong> This item has been marked as sold or deactivated from the public marketplace.
+            </div>
+            {% if user.is_staff %}
+            <span class="badge" style="background-color: #dc2626; color: #ffffff;">Admin Archive View</span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Two Equal-Height Cards Layout -->
+        <div class="detail-main-grid">
+            <!-- LEFT: Equal-Height Image Gallery Card -->
+            <div class="detail-gallery-card">
+                <div class="main-image-viewport">
+                    {% if item.image %}
+                    <img id="mainDisplayImage" src="{{ item.image }}" alt="{{ item.title }}" class="main-gallery-img">
+                    {% else %}
+                    <div class="no-img-placeholder">
+                        <span style="font-size: 64px;">📦</span>
+                        <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">No image provided</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Wishlist button matching mockup -->
+                    <button type="button" class="detail-wishlist-btn" aria-label="Save to Wishlist" onclick="this.classList.toggle('active')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Thumbnails strip -->
+                <div class="gallery-thumbnails">
+                    {% if images %}
+                        {% for img in images %}
+                        <div class="gallery-thumb {% if forloop.first %}active{% endif %}" onclick="changeMainImage('{{ img.image_path }}', this)">
+                            <img src="{{ img.image_path }}" alt="Thumbnail {{ forloop.counter }}">
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        {% if item.image %}
+                        <div class="gallery-thumb active" onclick="changeMainImage('{{ item.image }}', this)">
+                            <img src="{{ item.image }}" alt="Main image thumb">
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- RIGHT: Equal-Height Details Card -->
+            <div class="detail-info-card">
+                <!-- Top Row: Condition Pill + Listed Date + Sparkle -->
+                <div class="detail-meta-top">
+                    <div class="detail-meta-left">
+                        {% if item.condition %}
+                        <span class="card-condition-badge condition-{{ item.condition|slugify }}">{{ item.condition }}</span>
+                        {% endif %}
+                        <span class="detail-listed-date">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            Listed on {{ item.created_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+                    <span class="detail-corner-burst" aria-hidden="true">&#10022;</span>
+                </div>
+
+                <!-- Item Title -->
+                <h1 class="detail-item-title">{{ item.title }}</h1>
+
+                <!-- Price Row -->
+                <div class="detail-price-row">
+                    {% if item.listing_type == 'buy' %}
+                    <span class="detail-big-price">₹{{ item.price|floatformat:2 }}</span>
+                    {% elif item.listing_type == 'rent' %}
+                    <span class="detail-big-price">₹{{ item.price|floatformat:2 }}<small class="detail-rent-unit">/ {{ item.rent_duration|default:"day" }}</small></span>
+                    {% else %}
+                    <div class="detail-exchange-box">
+                        <span class="detail-big-price" style="font-size: 24px; color: #6d28d9;">🔄 Direct Exchange</span>
+                        {% if item.exchange_for %}
+                        <span class="detail-exchange-target">Looking for: <strong>{{ item.exchange_for }}</strong></span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Scrollable Description Section (Prevents Card from Stretching) -->
+                <div class="detail-description-wrapper">
+                    <h3 class="detail-desc-title">Description</h3>
+                    <div class="detail-desc-scroll">
+                        {% if item.description %}
+                            {{ item.description|linebreaks }}
+                        {% else %}
+                            <p style="color: #94a3b8; font-style: italic;">No additional description provided by the seller.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Compact Seller Card (Exact to Reference Mockup) -->
+                <div class="detail-seller-compact">
+                    <div class="seller-compact-row">
+                        <div class="seller-compact-avatar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                            </svg>
+                        </div>
+                        <div class="seller-compact-text">
+                            <a href="{% url 'marketplace:public_profile' item.seller.pk %}" class="seller-compact-name" title="View Student Profile">
+                                {{ seller_profile.full_name|default:item.seller.first_name|default:item.seller.username }}
+                            </a>
+                            <span class="seller-compact-course">{{ seller_profile.course|default:seller_profile.department|default:"Christ University Student" }}</span>
+                        </div>
+                        <a href="{% url 'marketplace:public_profile' item.seller.pk %}" class="seller-compact-arrow" title="View Profile">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="detail-action-container">
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff %}
+                        <div class="alert alert-info" style="margin-bottom: 0; padding: 10px 14px; border-radius: 12px; font-size: 13px;">
+                            🛡️ <strong>Staff View:</strong> Administrative mode. <a href="{% url 'marketplace:staff_admin_listings' %}" style="text-decoration: underline; font-weight: 600;">Moderate Listing &rarr;</a>
+                        </div>
+                        {% elif user == item.seller %}
+                        <div style="display: flex; gap: 10px;">
+                            <a href="{% url 'marketplace:edit_item' item.pk %}" class="btn-detail-action" style="text-align: center; justify-content: center; text-decoration: none;">✏️ Edit Listing</a>
+                            <a href="{% url 'marketplace:my_listings' %}" class="btn btn-outline" style="border-radius: 9999px; padding: 12px 20px;">My Listings</a>
+                        </div>
+                        {% elif existing_request %}
+                        <div class="request-status-card" style="padding: 14px; border-radius: 14px; border: 1px solid #cbd5e1; background-color: #f8fafc;">
+                            {% if existing_request.status == 'pending' %}
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div>
+                                    <span class="status-indicator status-sold" style="background-color: #fef3c7; color: #b45309; font-size: 12.5px; font-weight: 700;">⏳ Request Sent (Pending Approval)</span>
+                                    <p style="color: #64748b; font-size: 12px; margin-top: 4px;">Sent on {{ existing_request.created_at|date:"M d, Y" }}.</p>
+                                </div>
+                                <a href="{% url 'marketplace:my_requests' %}" class="btn btn-outline btn-sm" style="border-radius: 9999px;">View Requests</a>
+                            </div>
+                            {% elif existing_request.status == 'accepted' %}
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div>
+                                    <span class="status-indicator status-active" style="font-size: 12.5px; font-weight: 700;">✅ Request Accepted!</span>
+                                    <p style="color: #6342ff; font-size: 12px; margin-top: 4px;">Seller contact unlocked.</p>
+                                </div>
+                                <a href="{% url 'marketplace:my_requests' %}" class="btn btn-primary btn-sm" style="border-radius: 9999px;">View Contact</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <!-- Trigger Modal Button matching Reference Mockup -->
+                        <button type="button" class="btn-detail-action" onclick="openRequestModal()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="9" cy="21" r="1"></circle>
+                                <circle cx="20" cy="21" r="1"></circle>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>
+                            {% if item.listing_type == 'buy' %}
+                            Request to Buy (₹{{ item.price|floatformat:2 }})
+                            {% elif item.listing_type == 'rent' %}
+                            Request to Rent (₹{{ item.price|floatformat:2 }})
+                            {% else %}
+                            Propose Exchange
+                            {% endif %}
+                        </button>
+                        {% endif %}
+                    {% else %}
+                    <a href="{% url 'marketplace:login' %}?next={{ request.path }}" class="btn-detail-action" style="text-align: center; justify-content: center; text-decoration: none;">
+                        Log In to Contact Seller
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- REQUEST MODAL -->
+        {% if user.is_authenticated and user != item.seller and not existing_request %}
+        <div id="requestModal" class="modal-overlay" style="display: none;">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h3>
+                        {% if item.listing_type == 'buy' %}Send Purchase Request
+                        {% elif item.listing_type == 'rent' %}Send Rental Request
+                        {% else %}Propose an Item Exchange{% endif %}
+                    </h3>
+                    <button type="button" class="close-modal-btn" onclick="closeRequestModal()">&times;</button>
+                </div>
+
+                <form method="POST" action="{% url 'marketplace:create_request' item.pk %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="modal-item-summary">
+                            <span class="item-category">{{ item.category.name }}</span>
+                            <h4>{{ item.title }}</h4>
+                            <p style="color: #64748b; font-size: 13px;">Seller: <strong>{{ seller_profile.full_name|default:item.seller.username }}</strong></p>
+                        </div>
+
+                        {% if item.listing_type == 'buy' %}
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="proposedPrice">Offered Price (₹)</label>
+                            <input type="number" step="0.01" name="proposed_price" id="proposedPrice" class="form-input" value="{{ item.price }}" min="1" required>
+                            <small style="color: #64748b; font-size: 12px;">Asking price is ₹{{ item.price }}. You can offer a counter-amount if you'd like to negotiate.</small>
+                        </div>
+
+                        {% elif item.listing_type == 'rent' %}
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="rentalRate">Proposed Rate (₹ {{ item.rent_duration|default:"/ term" }})</label>
+                            <input type="number" step="0.01" name="proposed_price" id="rentalRate" class="form-input" value="{{ item.price }}" min="1" required>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="startDate">From Date</label>
+                                <input type="date" name="rental_start_date" id="startDate" class="form-input" min="{{ today_str }}" required onchange="updateEndDateMin()">
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">To Date (Return)</label>
+                                <input type="date" name="rental_end_date" id="endDate" class="form-input" min="{{ today_str }}" required>
+                            </div>
+                        </div>
+
+                        {% if booked_rentals %}
+                        <div class="alert alert-info" style="margin-top: 10px; font-size: 12px; padding: 10px 14px;">
+                            <strong>⚠️ Already Booked Dates:</strong>
+                            <ul style="margin: 4px 0 0 16px; list-style-type: disc;">
+                                {% for b in booked_rentals %}
+                                <li>{{ b.rental_start_date|date:"M d, Y" }} &rarr; {{ b.rental_end_date|date:"M d, Y" }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        {% elif item.listing_type == 'exchange' %}
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="offeredItem">Select One of Your Listings to Offer <span class="required">*</span></label>
+                            {% if user_exchange_items %}
+                            <select name="offered_item_id" id="offeredItem" class="form-input" required>
+                                <option value="">-- Choose an item you have listed --</option>
+                                {% for my_item in user_exchange_items %}
+                                <option value="{{ my_item.id }}">{{ my_item.title }} ({{ my_item.category.name }} - {{ my_item.condition }})</option>
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <div class="alert alert-warning" style="margin-top: 8px;">
+                                You don't have any active listings yet to offer for exchange. List an item first to propose a trade.
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="requestMessage">Message to Seller <span style="font-weight: normal; color: #64748b;">(Optional)</span></label>
+                            <textarea name="message" id="requestMessage" rows="3" class="form-input" placeholder="e.g. Hi! I'm interested. Can we meet near Central Block after 4 PM?"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeRequestModal()">Cancel</button>
+                        {% if item.listing_type == 'exchange' and not user_exchange_items %}
+                        <a href="{% url 'marketplace:list_item' %}" class="btn btn-primary">List an item first</a>
+                        {% else %}
+                        <button type="submit" class="btn btn-primary">Send Request</button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Similar Items Section with Generous Left Margin -->
+        {% if related_items %}
+        <div class="detail-similar-section">
+            <div class="similar-header">
+                <div class="similar-title-row">
+                    <span class="similar-sparkle" aria-hidden="true">✨</span>
+                    <h2>Similar Items in {{ item.category.name }}</h2>
+                </div>
+                <p class="similar-subtitle">Other listings you might be interested in</p>
+            </div>
+
+            <div class="similar-products-grid">
+                {% for related in related_items %}
+                    {% include "marketplace/components/product_card.html" with item=related %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Wavy Decorative Bottom Shapes above Footer -->
+    <div class="detail-bottom-waves" aria-hidden="true">
+        <svg viewBox="0 0 1440 140" preserveAspectRatio="none">
+            <path fill="rgba(139, 92, 246, 0.12)" d="M0,80 C360,140 700,20 1080,75 C1260,105 1370,50 1440,65 L1440,140 L0,140 Z"></path>
+            <path fill="rgba(124, 58, 237, 0.20)" d="M0,105 C280,50 620,135 960,85 C1200,45 1360,110 1440,95 L1440,140 L0,140 Z"></path>
+        </svg>
+    </div>
+</div>
+
+<!-- Image Gallery Switcher Script & Modal Script -->
+<script>
+function changeMainImage(src, element) {
+    const mainImg = document.getElementById('mainDisplayImage');
+    if (mainImg) {
+        mainImg.src = src;
+    }
+    document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+        thumb.classList.remove('active');
+    });
+    if (element) {
+        element.classList.add('active');
+    }
+}
+
+function openRequestModal() {
+    const modal = document.getElementById('requestModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeRequestModal() {
+    const modal = document.getElementById('requestModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function updateEndDateMin() {
+    const startInput = document.getElementById('startDate');
+    const endInput = document.getElementById('endDate');
+    if (startInput && endInput && startInput.value) {
+        const startDate = new Date(startInput.value);
+        startDate.setDate(startDate.getDate() + 1);
+        const nextDayStr = startDate.toISOString().split('T')[0];
+        endInput.min = nextDayStr;
+        if (endInput.value && endInput.value <= startInput.value) {
+            endInput.value = nextDayStr;
+        }
+    }
+}
+
+// Close when clicking background outside modal box
+window.addEventListener('click', function(e) {
+    const modal = document.getElementById('requestModal');
+    if (e.target === modal) {
+        modal.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

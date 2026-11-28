@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Marketplace - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <!-- A. Page Header -->
+        <div class="page-header text-center">
+            <span class="badge badge-accent">Christ University Student Deals</span>
+            <h1 class="page-title">Explore Marketplace</h1>
+            <p class="page-subtitle">Find what you need. Buy or rent from fellow students.</p>
+
+            <!-- Search Bar -->
+            <div class="search-box" style="margin-top: 25px;">
+                <form method="GET" action="{% url 'marketplace:marketplace' %}" class="search-form">
+                    <input type="text" name="q" value="{{ selected_q }}" class="search-input" placeholder="Search listings by item name...">
+                    
+                    {% if selected_type %}<input type="hidden" name="type" value="{{ selected_type }}">{% endif %}
+                    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                    {% if selected_condition %}<input type="hidden" name="condition" value="{{ selected_condition }}">{% endif %}
+                    {% if selected_min_price %}<input type="hidden" name="min_price" value="{{ selected_min_price }}">{% endif %}
+                    {% if selected_max_price %}<input type="hidden" name="max_price" value="{{ selected_max_price }}">{% endif %}
+                    {% if selected_sort %}<input type="hidden" name="sort" value="{{ selected_sort }}">{% endif %}
+
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    {% if selected_q %}
+                    <a href="{% url 'marketplace:marketplace' %}" class="btn btn-outline">Clear Search</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <!-- Layout: Filter Sidebar + Product Grid -->
+        <div class="catalog-layout">
+            <!-- B. Filter Section -->
+            <aside class="filter-sidebar">
+                <div class="filter-header">
+                    <h3>Filters</h3>
+                    <a href="{% url 'marketplace:marketplace' %}" class="clear-filters-link">Clear Filters</a>
+                </div>
+
+                <form method="GET" action="{% url 'marketplace:marketplace' %}" id="filterForm">
+                    {% if selected_q %}
+                    <input type="hidden" name="q" value="{{ selected_q }}">
+                    {% endif %}
+
+                    <!-- Listing Type -->
+                    <div class="filter-group">
+                        <label class="filter-label">Listing Type</label>
+                        <select name="type" class="filter-select" onchange="this.form.submit()">
+                            <option value="">All (Buy & Rent)</option>
+                            <option value="buy" {% if selected_type == 'buy' %}selected{% endif %}>Buy Only</option>
+                            <option value="rent" {% if selected_type == 'rent' %}selected{% endif %}>Rent Only</option>
+                        </select>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="filter-group">
+                        <label class="filter-label">Category</label>
+                        <select name="category" class="filter-select" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Condition -->
+                    <div class="filter-group">
+                        <label class="filter-label">Condition</label>
+                        <select name="condition" class="filter-select" onchange="this.form.submit()">
+                            <option value="">Any Condition</option>
+                            <option value="New" {% if selected_condition == 'New' %}selected{% endif %}>New</option>
+                            <option value="Like New" {% if selected_condition == 'Like New' %}selected{% endif %}>Like New</option>
+                            <option value="Good" {% if selected_condition == 'Good' %}selected{% endif %}>Good</option>
+                            <option value="Fair" {% if selected_condition == 'Fair' %}selected{% endif %}>Fair</option>
+                        </select>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="filter-group">
+                        <label class="filter-label">Price Range (₹)</label>
+                        <div class="price-inputs">
+                            <input type="number" name="min_price" value="{{ selected_min_price }}" placeholder="Min" class="price-input" min="0">
+                            <span>-</span>
+                            <input type="number" name="max_price" value="{{ selected_max_price }}" placeholder="Max" class="price-input" min="0">
+                        </div>
+                    </div>
+
+                    <!-- Sort By -->
+                    <div class="filter-group">
+                        <label class="filter-label">Sort By</label>
+                        <select name="sort" class="filter-select" onchange="this.form.submit()">
+                            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+                            <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 15px;">Apply Filters</button>
+                </form>
+            </aside>
+
+            <!-- C. Product Grid Section -->
+            <div class="catalog-content">
+                <div class="catalog-toolbar">
+                    <span class="results-count">Showing <strong>{{ total_count }}</strong> listing{{ total_count|pluralize }}</span>
+                </div>
+
+                {% if page_obj %}
+                <div class="products-grid">
+                    {% for item in page_obj %}
+                        {% include "marketplace/components/product_card.html" with item=item %}
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}&q={{ selected_q }}&type={{ selected_type }}&category={{ selected_category }}&condition={{ selected_condition }}&min_price={{ selected_min_price }}&max_price={{ selected_max_price }}&sort={{ selected_sort }}" class="page-link">&laquo; Prev</a>
+                    {% endif %}
+
+                    <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}&q={{ selected_q }}&type={{ selected_type }}&category={{ selected_category }}&condition={{ selected_condition }}&min_price={{ selected_min_price }}&max_price={{ selected_max_price }}&sort={{ selected_sort }}" class="page-link">Next &raquo;</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% else %}
+                <!-- Empty State -->
+                <div class="empty-state text-center">
+                    <span class="empty-icon">🛍️</span>
+                    <h3>No Listings Found</h3>
+                    <p>There are currently no Buy or Rent listings matching your criteria.</p>
+                    <a href="{% url 'marketplace:marketplace' %}" class="btn btn-primary" style="margin-top: 15px;">View All Marketplace Items</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

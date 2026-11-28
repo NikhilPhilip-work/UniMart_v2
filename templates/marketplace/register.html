@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-container">
+        <div class="auth-box">
+            <div class="text-center">
+                <span class="badge badge-accent">Christ University</span>
+                <h2>Create an Account</h2>
+                <p>Register using your official University details</p>
+            </div>
+
+            <!-- Registration Form -->
+            <form method="POST" class="auth-form" id="registerForm">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="id_full_name">Full Name</label>
+                    {{ form.full_name }}
+                    {% if form.full_name.errors %}
+                    <span class="field-error">{{ form.full_name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_university_email">University Email</label>
+                    {{ form.university_email }}
+                    {% if form.university_email.errors %}
+                    <span class="field-error">{{ form.university_email.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_registration_number">Registration Number (7 Digits)</label>
+                    {{ form.registration_number }}
+                    {% if form.registration_number.errors %}
+                    <span class="field-error">{{ form.registration_number.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_phone_number">Phone Number</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                    <span class="field-error">{{ form.phone_number.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="departmentSelect">Department</label>
+                    {{ form.department }}
+                    {% if form.department.errors %}
+                    <span class="field-error">{{ form.department.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="courseSelect">Course</label>
+                    {{ form.course }}
+                    {% if form.course.errors %}
+                    <span class="field-error">{{ form.course.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_password">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                    <span class="field-error">{{ form.password.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_confirm_password">Confirm Password</label>
+                    {{ form.confirm_password }}
+                    {% if form.confirm_password.errors %}
+                    <span class="field-error">{{ form.confirm_password.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Complete Registration</button>
+            </form>
+
+            <div class="auth-footer text-center">
+                <p>Already registered? <a href="{% url 'marketplace:login' %}"><strong>Log In here</strong></a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- JavaScript to update Courses based on Department selection -->
+<script>
+const departmentCourses = {
+    "Department of Computer Science": [
+        "Bachelor of Computer Applications (BCA)",
+        "BSc Computer Science, Mathematics, Electronics",
+        "BSc Computer Science, Mathematics, Statistics",
+        "Master of Computer Applications (MCA)",
+        "MSc Computer Science and Applications",
+        "PhD in Computer Science"
+    ],
+    "Department of Statistics and Data Science": [
+        "BSc Computer Science, Mathematics, Statistics",
+        "BSc Economics, Mathematics, Statistics",
+        "MSc Data Science",
+        "MSc Statistics",
+        "MSc Data Analytics",
+        "MSc Actuarial Science",
+        "PhD in Statistics / Data Science"
+    ],
+    "Department of Mathematics": [
+        "BSc Physics, Chemistry, Mathematics",
+        "BSc Physics, Mathematics, Electronics",
+        "BSc Computer Science, Mathematics, Statistics",
+        "BSc Computer Science, Mathematics, Electronics",
+        "BSc Economics, Mathematics, Statistics",
+        "MSc Mathematics",
+        "PhD in Mathematics"
+    ],
+    "Department of Physics and Electronics": [
+        "BSc Physics, Chemistry, Mathematics",
+        "BSc Physics, Mathematics, Electronics",
+        "BSc Computer Science, Mathematics, Electronics",
+        "MSc Physics",
+        "PhD in Physics / Electronics"
+    ],
+    "Department of Chemistry": [
+        "BSc Physics, Chemistry, Mathematics",
+        "BSc Biotechnology, Chemistry, Botany",
+        "BSc Biotechnology, Chemistry, Zoology",
+        "BSc Chemistry, Botany, Zoology",
+        "MSc Chemistry (General / Analytical / Organic / Materials Chemistry)",
+        "PhD in Chemistry"
+    ],
+    "Department of Life Sciences": [
+        "BSc Biotechnology, Chemistry, Botany",
+        "BSc Biotechnology, Chemistry, Zoology",
+        "BSc Chemistry, Botany, Zoology",
+        "MSc Biotechnology",
+        "MSc Botany",
+        "MSc Zoology",
+        "MSc Forensic Science",
+        "PhD in Biotechnology / Botany / Zoology"
+    ],
+    "Department of English and Cultural Studies": [
+        "BA Communication and Media, English, Psychology",
+        "BA Journalism, Psychology, English",
+        "BA Performing Arts, English, Psychology",
+        "BA Psychology, Sociology, English",
+        "BA Theatre Studies, English, Psychology",
+        "BA Music - Western Classical, Psychology, English",
+        "MA English with Communication Studies",
+        "PhD in English / Cultural Studies"
+    ],
+    "Department of Media Studies": [
+        "BA Communication and Media, English, Psychology",
+        "BA Journalism, Psychology, English",
+        "MA Media and Communication Studies",
+        "PhD in Media Studies"
+    ],
+    "Department of Performing Arts, Theatre Studies and Music": [
+        "BA Performing Arts, English, Psychology",
+        "BA Theatre Studies, English, Psychology",
+        "BA Music - Western Classical, Psychology, English",
+        "MA Performing Arts (Bharatanatyam)",
+        "PhD in Performing Arts"
+    ],
+    "Department of Economics": [
+        "BA Economics, Political Science, Sociology",
+        "BA History, Economics, Political Science",
+        "BA Psychology, Sociology, Economics",
+        "BSc Economics, Mathematics, Statistics",
+        "MA Applied Economics",
+        "MA Economics",
+        "PhD in Economics"
+    ],
+    "Department of International Studies, Political Science and History": [
+        "BA History, Economics, Political Science",
+        "BA Economics, Political Science, Sociology",
+        "BA History, Political Science (with minor in Economics)",
+        "MA International Studies",
+        "MA Public Policy",
+        "PhD in International Studies / Political Science / History"
+    ],
+    "Department of Sociology": [
+        "BA Economics, Political Science, Sociology",
+        "BA Psychology, Sociology, Economics",
+        "BA Psychology, Sociology, English",
+        "MA Applied Sociology",
+        "PhD in Sociology"
+    ],
+    "Department of Social Work": [
+        "Master of Social Work (MSW) – Clinical and Community Practice",
+        "Master of Social Work (MSW) – Human Resource Development and Management",
+        "PhD in Social Work"
+    ],
+    "School of Psychological Sciences / Department of Psychology": [
+        "BA Communication and Media, English, Psychology",
+        "BA Journalism, Psychology, English",
+        "BA Performing Arts, English, Psychology",
+        "BA Psychology, Sociology, Economics",
+        "BA Psychology, Sociology, English",
+        "BA Theatre Studies, English, Psychology",
+        "BA Music - Western Classical, Psychology, English",
+        "MSc Clinical Psychology",
+        "MSc Clinical Psycho-Oncology",
+        "MSc Counselling Psychology",
+        "MSc Neuropsychology",
+        "MSc Psychology (HRDM)",
+        "MSc Psychology (HRDM) with MA Business and Organizational Psychology (Steinbeis, Germany)",
+        "MSc Psychology – Health and Wellbeing",
+        "MSc Behavioural Science",
+        "PhD in Psychology"
+    ],
+    "Department of Philosophy and Theology": [
+        "BA Philosophy",
+        "MA Philosophy",
+        "MA Religion",
+        "MA Counseling and Spirituality",
+        "PG Diploma in Religion",
+        "PhD in Philosophy / Theology"
+    ],
+    "Department of Commerce & Professional Studies": [
+        "Bachelor of Commerce (BCom)",
+        "BCom (Morning)",
+        "BCom (Honours)",
+        "BCom (Strategic Finance Honours)",
+        "BCom (Finance and Accountancy)",
+        "BCom (International Finance)",
+        "BCom (Global Management Accounting and Strategy / BCom Professional)",
+        "BCom (International Accountancy and Finance)",
+        "Master of Commerce (MCom)",
+        "MCom International Finance",
+        "PhD in Commerce"
+    ],
+    "Department of Management Studies / School of Business and Management": [
+        "Bachelor of Business Administration (BBA)",
+        "BBA – Finance and Accountancy",
+        "BBA Decision Science (Industry Integrated)",
+        "Master of Business Administration (MBA)",
+        "MBA + MBA (FHWS, Germany)",
+        "MBA + MBA (WMU, USA)",
+        "MBA + MS (VCU, USA)",
+        "MBA (Executive)",
+        "MSc Innovation and Entrepreneurship",
+        "MSc Strategic Management",
+        "PhD in Management"
+    ],
+    "Department of Hotel Management": [
+        "Bachelor of Hotel Management (BHM)",
+        "PhD in Tourism / Hospitality"
+    ],
+    "School of Law": [
+        "BA, LLB (Honours)",
+        "BBA, LLB (Honours)",
+        "LLM – Constitutional and Administrative Law",
+        "LLM – Corporate and Commercial Law",
+        "LLM – Intellectual Property and Trade Law",
+        "PhD in Law"
+    ],
+    "School of Education": [
+        "Bachelor of Education (BEd)",
+        "MSc Educational Psychology",
+        "Post Graduate Diploma in International Education (PGDIE) & IB Educator Certificate",
+        "PhD in Education"
+    ]
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    const deptSelect = document.getElementById('departmentSelect');
+    const courseSelect = document.getElementById('courseSelect');
+
+    function updateCourses() {
+        const selectedDept = deptSelect.value;
+        courseSelect.innerHTML = '<option value="">-- Select Course --</option>';
+
+        if (selectedDept && departmentCourses[selectedDept]) {
+            departmentCourses[selectedDept].forEach(function(course) {
+                const opt = document.createElement('option');
+                opt.value = course;
+                opt.textContent = course;
+                courseSelect.appendChild(opt);
+            });
+        }
+    }
+
+    if (deptSelect && courseSelect) {
+        deptSelect.addEventListener('change', updateCourses);
+        // Initial setup
+        updateCourses();
+    }
+});
+</script>
+{% endblock %}

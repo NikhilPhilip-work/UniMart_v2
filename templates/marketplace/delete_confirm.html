@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Delete - {{ item.title }} - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 550px;">
+        <div class="form-card text-center" style="padding: 40px 30px;">
+            <div style="font-size: 52px; margin-bottom: 15px;">⚠️</div>
+            <h2 style="font-size: 24px; color: #0f172a; margin-bottom: 10px;">Delete Listing?</h2>
+            <p style="color: #64748b; font-size: 15px; margin-bottom: 25px;">
+                Are you sure you want to permanently delete <strong>"{{ item.title }}"</strong>? This action cannot be undone.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div style="display: flex; gap: 12px; justify-content: center;">
+                    <button type="submit" class="btn btn-danger btn-lg">Yes, Delete Listing</button>
+                    <a href="{% url 'marketplace:my_listings' %}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

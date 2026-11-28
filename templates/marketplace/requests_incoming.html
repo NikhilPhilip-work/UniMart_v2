@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Incoming Requests - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <!-- Header -->
+        <div class="section-header" style="margin-bottom: 25px;">
+            <div>
+                <span class="badge badge-accent">Request Management</span>
+                <h1 style="font-size: 28px; color: #0f172a; margin-top: 5px;">Incoming Requests</h1>
+                <p style="color: #64748b; font-size: 14px;">Review proposals received from other Christites for your listings</p>
+            </div>
+            <!-- Tabs -->
+            <div class="request-tab-buttons">
+                <a href="{% url 'marketplace:my_requests' %}" class="btn btn-outline btn-sm">Sent Requests</a>
+                <a href="{% url 'marketplace:incoming_requests' %}" class="btn btn-primary btn-sm">Incoming Requests ({{ requests.count }})</a>
+            </div>
+        </div>
+
+        {% if requests %}
+        <div class="requests-grid">
+            {% for req in requests %}
+            <div class="request-card {% if req.status == 'accepted' %}card-accepted{% elif req.status == 'rejected' or req.status == 'cancelled' %}card-muted{% endif %}">
+                <div class="request-top">
+                    <div>
+                        <span class="item-category">{{ req.item.category.name }}</span>
+                        <h3 class="request-title">
+                            <a href="{% url 'marketplace:item_detail' req.item.pk %}">{{ req.item.title }}</a>
+                        </h3>
+                        <p style="color: #64748b; font-size: 13px;">Requester: <strong>{{ req.buyer.first_name|default:req.buyer.username }}</strong> &bull; Received {{ req.created_at|date:"M d, Y" }}</p>
+                    </div>
+
+                    <div>
+                        {% if req.status == 'pending' %}
+                        <span class="status-indicator" style="background-color: #fef3c7; color: #b45309; font-size: 13px;">⏳ Action Required</span>
+                        {% elif req.status == 'accepted' %}
+                        <span class="status-indicator status-active" style="font-size: 13px;">✅ Accepted</span>
+                        {% elif req.status == 'rejected' %}
+                        <span class="status-indicator" style="background-color: #fee2e2; color: #b91c1c; font-size: 13px;">✕ Declined</span>
+                        {% elif req.status == 'cancelled' %}
+                        <span class="status-indicator status-sold" style="font-size: 13px;">Cancelled by Buyer</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Terms Section -->
+                <div class="request-details-box">
+                    {% if req.request_type == 'buy' %}
+                    <div><strong>Offered Price:</strong> ₹{{ req.proposed_price }} <small style="color: #64748b;">(Your asking price: ₹{{ req.item.price }})</small></div>
+                    
+                    {% elif req.request_type == 'rent' %}
+                    <div><strong>Proposed Rent:</strong> ₹{{ req.proposed_price }} {{ req.item.rent_duration|default:"/ term" }}</div>
+                    <div style="font-size: 13px; color: #64748b; margin-top: 4px;">Duration: {{ req.rental_start_date|date:"M d" }} to {{ req.rental_end_date|date:"M d, Y" }}</div>
+                    
+                    {% elif req.request_type == 'exchange' %}
+                    <div><strong>Offered in Exchange:</strong> 
+                        {% if req.offered_item %}
+                        <a href="{% url 'marketplace:item_detail' req.offered_item.pk %}" style="text-decoration: underline; color: #6342ff; font-weight: 600;">{{ req.offered_item.title }}</a>
+                        <span class="meta-badge condition-badge" style="margin-left: 6px;">{{ req.offered_item.condition }}</span>
+                        {% else %}
+                        <em>Item no longer available</em>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if req.message %}
+                    <div style="margin-top: 8px; font-size: 13px; color: #475569;">
+                        <strong>Buyer's Message:</strong> <em>"{{ req.message }}"</em>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ACCEPTED CONTACT CARD -->
+                {% if req.status == 'accepted' %}
+                <div class="unlocked-contact-card">
+                    <h4 style="color: #4c1d95; font-size: 14px; margin-bottom: 8px;">🎉 Request Accepted! Connect on Campus</h4>
+                    <p style="font-size: 13px; color: #334155;">Reach out to <strong>{{ req.buyer.first_name|default:req.buyer.username }}</strong> to coordinate meetup:</p>
+                    
+                    <div class="contact-details-row">
+                        {% for uid, profile in buyer_profiles.items %}
+                            {% if uid == req.buyer_id %}
+                            <div class="contact-pill">📞 Phone: <strong>{{ profile.phone_number }}</strong></div>
+                            <div class="contact-pill">✉️ Email: <strong>{{ profile.university_email }}</strong></div>
+                            <div class="contact-pill">🏛️ Department: <strong>{{ profile.department }}</strong></div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if req.seller_response_note %}
+                    <div style="margin-top: 10px; font-size: 13px; color: #4c1d95; background: #ffffff; padding: 8px 12px; border-radius: 6px; border: 1px solid #ddd6fe;">
+                        <strong>Your Response Note:</strong> "{{ req.seller_response_note }}"
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Action row (Accept / Reject) -->
+                {% if req.status == 'pending' %}
+                <div class="incoming-action-box" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #f1f5f9;">
+                    <form method="POST" action="{% url 'marketplace:respond_request' req.pk %}">
+                        {% csrf_token %}
+                        <div style="margin-bottom: 10px;">
+                            <input type="text" name="seller_response_note" class="form-input" style="font-size: 13px; padding: 8px 12px;" placeholder="Optional reply note (e.g. 'Sure, let us meet near Audi Block after 2 PM')">
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="submit" name="action" value="accept" class="btn btn-primary btn-sm">✅ Accept Request</button>
+                            <button type="submit" name="action" value="reject" class="btn btn-outline btn-sm" style="color: #dc2626; border-color: #fca5a5;">✕ Decline</button>
+                            <a href="{% url 'marketplace:item_detail' req.item.pk %}" class="btn btn-outline btn-sm" style="margin-left: auto;">View Item</a>
+                        </div>
+                    </form>
+                </div>
+                {% elif req.status == 'accepted' %}
+                <div class="request-footer">
+                    <form method="POST" action="{% url 'marketplace:complete_transaction' req.pk %}" style="display: inline;" onsubmit="return confirm('Have you completed the in-person handover and payment/swap?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-sm">✅ Mark Deal Completed</button>
+                    </form>
+                    <a href="{% url 'marketplace:item_detail' req.item.pk %}" class="btn btn-outline btn-sm" style="margin-left: auto;">View Item</a>
+                </div>
+                {% elif req.status == 'completed' %}
+                <div class="request-footer">
+                    <span class="status-indicator status-active" style="padding: 6px 12px;">Deal Completed</span>
+                    <a href="{% url 'marketplace:item_detail' req.item.pk %}" class="btn btn-outline btn-sm" style="margin-left: auto;">View Item</a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state text-center">
+            <span class="empty-icon">📥</span>
+            <h3>No incoming requests yet</h3>
+            <p>When fellow students request to buy, rent, or exchange your items, their requests will appear here for you to accept or decline.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

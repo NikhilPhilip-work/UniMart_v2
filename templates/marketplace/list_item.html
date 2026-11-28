@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Create a New Listing - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container list-item-container">
+        <div class="form-card">
+            <!-- Header -->
+            <div class="text-center" style="margin-bottom: 30px;">
+                {% if preset_type == 'exchange' %}
+                <span class="badge" style="background-color: #ede9fe; color: #5b21b6;">🔄 Exchange Hub Listing</span>
+                <h2>List an Item for Exchange</h2>
+                <p style="color: #64748b; font-size: 14px;">Offer an item to swap directly with a fellow Christite</p>
+                {% elif preset_type == 'rent' %}
+                <span class="badge" style="background-color: #dbeafe; color: #1e40af;">⏱️ Rental Hub Listing</span>
+                <h2>List an Item for Rent</h2>
+                <p style="color: #64748b; font-size: 14px;">Rent out your calculator, lab coat, or camera per day or semester</p>
+                {% elif preset_type == 'buy' %}
+                <span class="badge badge-accent">💵 Buy Hub Listing</span>
+                <h2>Sell an Item</h2>
+                <p style="color: #64748b; font-size: 14px;">Sell your textbooks and college essentials for a fixed asking price</p>
+                {% else %}
+                <span class="badge badge-accent">Christ University Campus Deals</span>
+                <h2>Create a New Listing</h2>
+                <p style="color: #64748b; font-size: 14px;">Sell, rent out, or exchange college essentials with fellow Christites</p>
+                {% endif %}
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="listing-form" id="listingForm">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <!-- STEP 1: CHOOSE LISTING TYPE -->
+                <div class="form-section">
+                    <h3 class="form-section-title">1. Choose Listing Type</h3>
+                    
+                    <div class="type-selection-grid">
+                        <label class="type-card" id="cardBuy">
+                            <input type="radio" name="listing_type" value="buy" {% if form.listing_type.value == 'buy' or not form.listing_type.value %}checked{% endif %} onchange="updateListingTypeUI()">
+                            <span class="type-card-icon">💵</span>
+                            <div class="type-card-info">
+                                <strong>Buy</strong>
+                                <small>Sell your item for a fixed asking price</small>
+                            </div>
+                        </label>
+
+                        <label class="type-card" id="cardRent">
+                            <input type="radio" name="listing_type" value="rent" {% if form.listing_type.value == 'rent' %}checked{% endif %} onchange="updateListingTypeUI()">
+                            <span class="type-card-icon">⏱️</span>
+                            <div class="type-card-info">
+                                <strong>Rent</strong>
+                                <small>Rent out per hour, day, or semester</small>
+                            </div>
+                        </label>
+
+                        <label class="type-card" id="cardExchange">
+                            <input type="radio" name="listing_type" value="exchange" {% if form.listing_type.value == 'exchange' %}checked{% endif %} onchange="updateListingTypeUI()">
+                            <span class="type-card-icon">🔄</span>
+                            <div class="type-card-info">
+                                <strong>Exchange</strong>
+                                <small>Barter directly for another item</small>
+                            </div>
+                        </label>
+                    </div>
+                    {% if form.listing_type.errors %}
+                    <span class="field-error">{{ form.listing_type.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- STEP 2: ITEM INFORMATION -->
+                <div class="form-section">
+                    <h3 class="form-section-title">2. Item Information</h3>
+
+                    <div class="form-group">
+                        <label for="id_title">Item Title <span class="required">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <span class="field-error">{{ form.title.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_description">Description (Optional)</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <span class="field-error">{{ form.description.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="id_category">Category <span class="required">*</span></label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                            <span class="field-error">{{ form.category.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_condition">Condition <span class="required">*</span></label>
+                            {{ form.condition }}
+                            {% if form.condition.errors %}
+                            <span class="field-error">{{ form.condition.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Image Upload (Up to 5 images) -->
+                    <div class="form-group">
+                        <label for="imageUpload">Upload Images <span style="font-weight: 400; color: #64748b;">(Up to 5 photos)</span></label>
+                        <input type="file" name="images" id="imageUpload" class="form-input" multiple accept="image/*" onchange="previewImages(event)">
+                        <small style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, PNG, WEBP. The first image will be your cover photo.</small>
+                        <div id="imagePreviewContainer" class="preview-grid"></div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: LISTING-SPECIFIC INFORMATION -->
+                <div class="form-section">
+                    <h3 class="form-section-title">3. Listing-Specific Information</h3>
+
+                    <!-- Buy Box -->
+                    <div id="boxBuy" class="listing-box">
+                        <div class="form-group">
+                            <label for="id_price">Asking Price (₹) <span class="required">*</span></label>
+                            {{ form.price }}
+                            {% if form.price.errors %}
+                            <span class="field-error">{{ form.price.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Rent Box -->
+                    <div id="boxRent" class="listing-box" style="display: none;">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="id_rent_rate">Rental Rate (₹) <span class="required">*</span></label>
+                                {{ form.rent_rate }}
+                                {% if form.rent_rate.errors %}
+                                <span class="field-error">{{ form.rent_rate.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_rent_duration">Duration <span class="required">*</span></label>
+                                {{ form.rent_duration }}
+                                {% if form.rent_duration.errors %}
+                                <span class="field-error">{{ form.rent_duration.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exchange Box -->
+                    <div id="boxExchange" class="listing-box" style="display: none;">
+                        <div class="form-group">
+                            <label for="id_exchange_for">What do you want in return? <span class="required">*</span></label>
+                            {{ form.exchange_for }}
+                            <small style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">e.g., "Engineering Mathematics 4th sem book" or "Scientific Calculator"</small>
+                            {% if form.exchange_for.errors %}
+                            <span class="field-error">{{ form.exchange_for.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Publish Listing</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Dynamic Script for Type Switching & Image Preview -->
+<script>
+function updateListingTypeUI() {
+    const radios = document.querySelectorAll('input[name="listing_type"]');
+    let selected = 'buy';
+    radios.forEach(r => {
+        if (r.checked) selected = r.value;
+    });
+
+    // Update Card Highlight
+    document.getElementById('cardBuy').classList.toggle('active', selected === 'buy');
+    document.getElementById('cardRent').classList.toggle('active', selected === 'rent');
+    document.getElementById('cardExchange').classList.toggle('active', selected === 'exchange');
+
+    // Show/Hide section boxes
+    document.getElementById('boxBuy').style.display = (selected === 'buy') ? 'block' : 'none';
+    document.getElementById('boxRent').style.display = (selected === 'rent') ? 'block' : 'none';
+    document.getElementById('boxExchange').style.display = (selected === 'exchange') ? 'block' : 'none';
+}
+
+function previewImages(event) {
+    const container = document.getElementById('imagePreviewContainer');
+    container.innerHTML = '';
+    const files = event.target.files;
+
+    if (files.length > 5) {
+        alert('You can select a maximum of 5 images.');
+        event.target.value = '';
+        return;
+    }
+
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const thumb = document.createElement('div');
+            thumb.className = 'preview-thumb';
+            thumb.innerHTML = `<img src="${e.target.result}" alt="Preview ${i+1}"><span class="preview-badge">${i === 0 ? 'Cover' : i+1}</span>`;
+            container.appendChild(thumb);
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', updateListingTypeUI);
+</script>
+{% endblock %}

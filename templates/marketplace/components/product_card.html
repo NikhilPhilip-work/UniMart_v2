@@ -1,0 +1,48 @@
+<div class="product-card">
+    <a href="{% url 'marketplace:item_detail' item.pk %}" class="product-image-link">
+        <div class="product-image">
+            {% if item.image %}
+            <img src="{{ item.image }}" alt="{{ item.title }}" class="item-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="item-emoji" style="display: none;">📦</span>
+            {% else %}
+            <span class="item-emoji">
+                {% if "book" in item.category.name|lower %}📚
+                {% elif "electronic" in item.category.name|lower %}💻
+                {% elif "furniture" in item.category.name|lower %}🪑
+                {% elif "fashion" in item.category.name|lower %}👔
+                {% elif "sport" in item.category.name|lower %}🏸
+                {% elif "vehicle" in item.category.name|lower %}🚲
+                {% else %}📦{% endif %}
+            </span>
+            {% endif %}
+            {% if item.condition %}
+            <span class="card-condition-badge condition-{{ item.condition|slugify }}">{{ item.condition }}</span>
+            {% endif %}
+        </div>
+    </a>
+
+    <div class="product-info">
+        <h4 class="card-title"><a href="{% url 'marketplace:item_detail' item.pk %}" class="card-title-link">{{ item.title }}</a></h4>
+        <div class="card-meta-line">
+            <span class="card-category-pill cat-{{ item.category.name|slugify }}">{{ item.category.name }}</span>
+        </div>
+
+        <div class="item-bottom">
+            <div class="price-container">
+                {% if item.listing_type == 'buy' %}
+                <span class="item-price">₹{{ item.price|floatformat:"-2" }}</span>
+                {% elif item.listing_type == 'rent' %}
+                <span class="item-price">₹{{ item.price|floatformat:"-2" }}<small class="price-unit">{{ item.rent_duration|default:"/day" }}</small></span>
+                {% else %}
+                <div class="swap-looking-box" title="Looking for: {{ item.exchange_for|default:'Open to offers' }}">
+                    <span class="swap-label">For:</span>
+                    <span class="swap-item-target">{{ item.exchange_for|default:"Open to offers"|truncatechars:14 }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <a href="{% url 'marketplace:item_detail' item.pk %}" class="btn-card-details">
+                View Details <span aria-hidden="true">&rarr;</span>
+            </a>
+        </div>
+    </div>
+</div>

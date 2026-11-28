@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}My Listings - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <!-- Page Header & Action -->
+        <div class="section-header" style="margin-bottom: 25px;">
+            <div>
+                <span class="badge badge-accent">Student Dashboard</span>
+                <h1 style="font-size: 28px; color: #0f172a; margin-top: 5px;">My Listings</h1>
+                <p style="color: #64748b; font-size: 14px;">Manage, edit, or update availability of your campus listings</p>
+            </div>
+            <div>
+                <a href="{% url 'marketplace:list_item' %}" class="btn btn-primary">+ Create New Listing</a>
+            </div>
+        </div>
+
+        <!-- Quick Stats Strip -->
+        <div class="stats-strip">
+            <div class="stat-pill">
+                <span class="stat-num">{{ total_listings }}</span>
+                <span class="stat-txt">Total Listings</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-num" style="color: #6342ff;">{{ active_count }}</span>
+                <span class="stat-txt">Active & Visible</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-num" style="color: #64748b;">{{ inactive_count }}</span>
+                <span class="stat-txt">Sold / Inactive</span>
+            </div>
+        </div>
+
+        <!-- Listings List/Table -->
+        {% if listings %}
+        <div class="my-listings-grid">
+            {% for item in listings %}
+            <div class="my-listing-card {% if item.is_available == 0 %}listing-inactive{% endif %}">
+                <!-- Thumbnail -->
+                <div class="my-listing-thumb">
+                    {% if item.image %}
+                    <img src="{{ item.image }}" alt="{{ item.title }}">
+                    {% else %}
+                    <span class="my-listing-emoji">📦</span>
+                    {% endif %}
+                </div>
+
+                <!-- Info -->
+                <div class="my-listing-body">
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 4px;">
+                        <span class="item-category" style="margin-bottom: 0;">{{ item.category.name }}</span>
+                        
+                        {% if item.listing_type == 'buy' %}
+                        <span class="badge tag-sale" style="font-size: 10px; padding: 2px 6px;">For Sale</span>
+                        {% elif item.listing_type == 'rent' %}
+                        <span class="badge tag-rent" style="font-size: 10px; padding: 2px 6px;">For Rent</span>
+                        {% else %}
+                        <span class="badge tag-swap" style="font-size: 10px; padding: 2px 6px;">Exchange</span>
+                        {% endif %}
+
+                        {% if item.is_available == 1 %}
+                        <span class="status-indicator status-active">● Active</span>
+                        {% else %}
+                        <span class="status-indicator status-sold">✕ Sold / Inactive</span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="my-listing-title">
+                        <a href="{% url 'marketplace:item_detail' item.pk %}">{{ item.title }}</a>
+                    </h3>
+
+                    <div class="my-listing-meta">
+                        <span class="meta-badge condition-badge">{{ item.condition }}</span>
+                        <span style="color: #64748b; font-size: 13px;">Created {{ item.created_at|date:"M d, Y" }}</span>
+                    </div>
+
+                    <div style="margin-top: 8px;">
+                        {% if item.listing_type == 'buy' %}
+                        <strong style="color: #0f172a; font-size: 16px;">₹{{ item.price }}</strong>
+                        {% elif item.listing_type == 'rent' %}
+                        <strong style="color: #0f172a; font-size: 16px;">₹{{ item.price }}</strong>
+                        <span style="font-size: 12px; color: #64748b;">{{ item.rent_duration|default:"/ term" }}</span>
+                        {% else %}
+                        <strong style="color: #5b21b6; font-size: 14px;">Looking for: {{ item.exchange_for }}</strong>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="my-listing-actions">
+                    <a href="{% url 'marketplace:item_detail' item.pk %}" class="btn btn-outline btn-sm" title="View details as buyers see it">View</a>
+                    <a href="{% url 'marketplace:edit_item' item.pk %}" class="btn btn-outline btn-sm" title="Edit title, price, or description">✏️ Edit</a>
+                    
+                    <a href="{% url 'marketplace:toggle_item_status' item.pk %}" class="btn btn-outline btn-sm" style="{% if item.is_available == 1 %}color: #d97706; border-color: #fcd34d;{% else %}color: #6342ff; border-color: #ddd6fe;{% endif %}">
+                        {% if item.is_available == 1 %}Mark as Sold{% else %}Reactivate{% endif %}
+                    </a>
+                    
+                    <a href="{% url 'marketplace:delete_item' item.pk %}" class="btn btn-danger-outline btn-sm" title="Delete listing permanently">🗑️</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state text-center">
+            <span class="empty-icon">📦</span>
+            <h3>No listings created yet</h3>
+            <p>You haven't listed any items for sale, rent, or exchange. Turn your unused college items into cash or trades!</p>
+            <div style="margin-top: 20px;">
+                <a href="{% url 'marketplace:list_item' %}" class="btn btn-primary">+ Create Your First Listing</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

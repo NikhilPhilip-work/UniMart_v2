@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.full_name|default:target_user.username }} - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 960px;">
+        <!-- Profile Banner Card -->
+        <div class="profile-header-card">
+            <div class="profile-avatar-large">
+                👤
+            </div>
+            
+            <div class="profile-main-info">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <h1 class="profile-name">{{ profile.full_name|default:target_user.username }}</h1>
+                    <span class="badge badge-accent">Christ University Student</span>
+                </div>
+
+                <p class="profile-dept-text">{{ profile.course|default:"Student" }} &bull; {{ profile.department|default:"Christ (Deemed to be University)" }}</p>
+                <p style="color: #64748b; font-size: 13px; margin-top: 4px;">Member since {{ target_user.date_joined|date:"M Y" }}</p>
+
+                <!-- Rep Badge Counters -->
+                <div class="profile-stats-row">
+                    <div class="profile-stat-item">
+                        <span class="p-stat-val">
+                            {% if avg_rating %}
+                            ⭐ {{ avg_rating }} <small style="font-size: 13px; font-weight: normal; color: #64748b;">({{ review_count }} review{{ review_count|pluralize }})</small>
+                            {% else %}
+                            <span style="color: #64748b; font-size: 14px;">No reviews yet</span>
+                            {% endif %}
+                        </span>
+                        <span class="p-stat-lbl">Campus Rating</span>
+                    </div>
+
+                    <div class="profile-stat-item">
+                        <span class="p-stat-val" style="color: #6342ff;">{{ completed_deals_count }}</span>
+                        <span class="p-stat-lbl">Deals Completed</span>
+                    </div>
+
+                    <div class="profile-stat-item">
+                        <span class="p-stat-val">{{ active_listings.count }}</span>
+                        <span class="p-stat-lbl">Active Listings</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Two Columns: Left Active Listings, Right Reviews -->
+        <div class="profile-content-grid" style="margin-top: 35px;">
+            <!-- Active Listings -->
+            <div>
+                <div class="section-header" style="margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; color: #0f172a;">Active Listings ({{ active_listings.count }})</h2>
+                </div>
+
+                {% if active_listings %}
+                <div class="products-grid">
+                    {% for item in active_listings %}
+                        {% include "marketplace/components/product_card.html" with item=item %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state text-center" style="padding: 40px 20px;">
+                    <span style="font-size: 36px; display: block; margin-bottom: 8px;">📦</span>
+                    <h3 style="font-size: 16px;">No active listings</h3>
+                    <p style="font-size: 13px;">This student currently doesn't have any available items on the marketplace.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Reviews Received -->
+            <div style="margin-top: 40px;">
+                <div class="section-header" style="margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; color: #0f172a;">Student Reviews ({{ review_count }})</h2>
+                </div>
+
+                {% if reviews %}
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    {% for rev in reviews %}
+                    <div class="review-item-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <strong style="font-size: 14px; color: #0f172a;">{{ rev.reviewer.first_name|default:rev.reviewer.username }}</strong>
+                                <span class="badge" style="background-color: #fef3c7; color: #b45309; font-size: 11px;">
+                                    {% if rev.rating == 5 %}★★★★★
+                                    {% elif rev.rating == 4 %}★★★★☆
+                                    {% elif rev.rating == 3 %}★★★☆☆
+                                    {% elif rev.rating == 2 %}★★☆☆☆
+                                    {% else %}★☆☆☆☆{% endif %}
+                                </span>
+                            </div>
+                            <span style="color: #94a3b8; font-size: 12px;">{{ rev.created_at|date:"M d, Y" }}</span>
+                        </div>
+
+                        {% if rev.comment %}
+                        <p style="color: #475569; font-size: 13px; line-height: 1.5;">"{{ rev.comment }}"</p>
+                        {% endif %}
+
+                        <div style="margin-top: 6px; font-size: 11px; color: #64748b;">
+                            Verified deal for: <em>{{ rev.request.item.title }}</em>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state text-center" style="padding: 30px 20px;">
+                    <span style="font-size: 32px; display: block; margin-bottom: 6px;">⭐</span>
+                    <h3 style="font-size: 16px;">No reviews yet</h3>
+                    <p style="font-size: 13px;">Reviews appear here after completing verified in-person transactions with fellow Christites.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Moderate Listings - UniMart Staff Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div style="margin-bottom: 20px;">
+            <a href="{% url 'marketplace:staff_admin_dashboard' %}" class="btn btn-outline btn-sm">&larr; Back to Admin Center</a>
+        </div>
+
+        <div class="section-header" style="margin-bottom: 25px;">
+            <div>
+                <span class="badge" style="background-color: #fee2e2; color: #b91c1c;">Staff Moderation</span>
+                <h1 style="font-size: 26px; color: #0f172a; margin-top: 4px;">Campus Listing Moderation</h1>
+                <p style="color: #64748b; font-size: 14px;">Review all posted items and remove inappropriate, prohibited, or spam content</p>
+            </div>
+
+            <!-- Search listing form -->
+            <form method="GET" style="display: flex; gap: 8px;">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search listings by title..." class="form-input" style="width: 250px; padding: 8px 12px; font-size: 13px;">
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                {% if query %}
+                <a href="{% url 'marketplace:staff_admin_listings' %}" class="btn btn-outline btn-sm">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="admin-table-card">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Seller</th>
+                        <th>Type</th>
+                        <th>Price / Terms</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in listings %}
+                    <tr>
+                        <td>
+                            <strong><a href="{% url 'marketplace:item_detail' item.pk %}" target="_blank" style="text-decoration: underline; color: #0f172a;">{{ item.title }}</a></strong>
+                            <div style="font-size: 11px; color: #64748b;">Created {{ item.created_at|date:"M d, Y" }} &bull; {{ item.condition }}</div>
+                        </td>
+                        <td style="font-size: 13px;">{{ item.category.name }}</td>
+                        <td>
+                            <strong>{{ item.seller.first_name|default:item.seller.username }}</strong>
+                            <div style="font-size: 11px; color: #64748b;">Reg: {{ item.seller.username }}</div>
+                        </td>
+                        <td>
+                            {% if item.listing_type == 'buy' %}
+                            <span class="badge tag-sale" style="font-size: 10px; padding: 2px 6px;">Buy</span>
+                            {% elif item.listing_type == 'rent' %}
+                            <span class="badge tag-rent" style="font-size: 10px; padding: 2px 6px;">Rent</span>
+                            {% else %}
+                            <span class="badge tag-swap" style="font-size: 10px; padding: 2px 6px;">Exchange</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.listing_type == 'exchange' %}
+                            <span style="font-size: 12px; color: #5b21b6;">Swap for: {{ item.exchange_for }}</span>
+                            {% else %}
+                            <strong>₹{{ item.price }}</strong>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.is_available == 1 %}
+                            <span class="status-indicator status-active">Live</span>
+                            {% else %}
+                            <span class="status-indicator status-sold" style="background-color: #fee2e2; color: #b91c1c;">Removed / Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{% url 'marketplace:staff_admin_toggle_listing' item.pk %}" style="display: inline;" onsubmit="return confirm('Change visibility for {{ item.title }}?');">
+                                {% csrf_token %}
+                                {% if item.is_available == 1 %}
+                                <button type="submit" class="btn btn-outline btn-sm" style="color: #dc2626; border-color: #fca5a5; font-size: 12px; padding: 4px 10px;">Remove</button>
+                                {% else %}
+                                <button type="submit" class="btn btn-primary btn-sm" style="font-size: 12px; padding: 4px 10px;">Restore</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center" style="padding: 30px; color: #94a3b8;">No listings found matching "{{ query }}".</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

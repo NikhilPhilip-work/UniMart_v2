@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}My Sent Requests - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <!-- Header -->
+        <div class="section-header" style="margin-bottom: 25px;">
+            <div>
+                <span class="badge badge-accent">Request Management</span>
+                <h1 style="font-size: 28px; color: #0f172a; margin-top: 5px;">My Requests</h1>
+                <p style="color: #64748b; font-size: 14px;">Track status of requests you've sent to sellers</p>
+            </div>
+            <!-- Tabs -->
+            <div class="request-tab-buttons">
+                <a href="{% url 'marketplace:my_requests' %}" class="btn btn-primary btn-sm">Sent Requests ({{ requests.count }})</a>
+                <a href="{% url 'marketplace:incoming_requests' %}" class="btn btn-outline btn-sm">Incoming Requests</a>
+            </div>
+        </div>
+
+        {% if requests %}
+        <div class="requests-grid">
+            {% for req in requests %}
+            <div class="request-card {% if req.status == 'accepted' %}card-accepted{% elif req.status == 'rejected' or req.status == 'cancelled' %}card-muted{% endif %}">
+                <div class="request-top">
+                    <div>
+                        <span class="item-category">{{ req.item.category.name }}</span>
+                        <h3 class="request-title">
+                            <a href="{% url 'marketplace:item_detail' req.item.pk %}">{{ req.item.title }}</a>
+                        </h3>
+                        <p style="color: #64748b; font-size: 13px;">Seller: <strong>{{ req.seller.first_name|default:req.seller.username }}</strong> &bull; Sent {{ req.created_at|date:"M d, Y" }}</p>
+                    </div>
+
+                    <div>
+                        {% if req.status == 'pending' %}
+                        <span class="status-indicator" style="background-color: #fef3c7; color: #b45309; font-size: 13px;">⏳ Pending</span>
+                        {% elif req.status == 'accepted' %}
+                        <span class="status-indicator status-active" style="font-size: 13px;">✅ Accepted</span>
+                        {% elif req.status == 'rejected' %}
+                        <span class="status-indicator" style="background-color: #fee2e2; color: #b91c1c; font-size: 13px;">✕ Declined</span>
+                        {% elif req.status == 'cancelled' %}
+                        <span class="status-indicator status-sold" style="font-size: 13px;">Cancelled</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Terms Section -->
+                <div class="request-details-box">
+                    {% if req.request_type == 'buy' %}
+                    <div><strong>Your Offer:</strong> ₹{{ req.proposed_price }} <small style="color: #64748b;">(Listed asking price: ₹{{ req.item.price }})</small></div>
+                    
+                    {% elif req.request_type == 'rent' %}
+                    <div><strong>Proposed Rent:</strong> ₹{{ req.proposed_price }} {{ req.item.rent_duration|default:"/ term" }}</div>
+                    <div style="font-size: 13px; color: #64748b; margin-top: 4px;">Duration: {{ req.rental_start_date|date:"M d" }} to {{ req.rental_end_date|date:"M d, Y" }}</div>
+                    
+                    {% elif req.request_type == 'exchange' %}
+                    <div><strong>Item Offered in Exchange:</strong> 
+                        {% if req.offered_item %}
+                        <a href="{% url 'marketplace:item_detail' req.offered_item.pk %}" style="text-decoration: underline; color: #6342ff; font-weight: 600;">{{ req.offered_item.title }}</a>
+                        {% else %}
+                        <em>Item no longer available</em>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if req.message %}
+                    <div style="margin-top: 8px; font-size: 13px; color: #475569;">
+                        <strong>Your Note:</strong> <em>"{{ req.message }}"</em>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ACCEPTED CONTACT CARD -->
+                {% if req.status == 'accepted' %}
+                <div class="unlocked-contact-card">
+                    <h4 style="color: #4c1d95; font-size: 14px; margin-bottom: 8px;">🎉 Request Accepted! Connect on Campus</h4>
+                    <p style="font-size: 13px; color: #334155;">Reach out to <strong>{{ req.seller.first_name|default:req.seller.username }}</strong> to coordinate an in-person meeting & handover:</p>
+                    
+                    <div class="contact-details-row">
+                        {% for uid, profile in seller_profiles.items %}
+                            {% if uid == req.seller_id %}
+                            <div class="contact-pill">📞 Phone: <strong>{{ profile.phone_number }}</strong></div>
+                            <div class="contact-pill">✉️ Email: <strong>{{ profile.university_email }}</strong></div>
+                            <div class="contact-pill">🏛️ Department: <strong>{{ profile.department }}</strong></div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if req.seller_response_note %}
+                    <div style="margin-top: 10px; font-size: 13px; color: #4c1d95; background: #ffffff; padding: 8px 12px; border-radius: 6px; border: 1px solid #ddd6fe;">
+                        <strong>Seller's Note:</strong> "{{ req.seller_response_note }}"
+                    </div>
+                    {% endif %}
+                </div>
+                {% elif req.status == 'rejected' and req.seller_response_note %}
+                <div style="margin-top: 12px; font-size: 13px; color: #991b1b; background-color: #fef2f2; padding: 10px 14px; border-radius: 8px; border: 1px solid #fecaca;">
+                    <strong>Seller Note:</strong> "{{ req.seller_response_note }}"
+                </div>
+                {% endif %}
+
+                <!-- Action row -->
+                <div class="request-footer">
+                    <a href="{% url 'marketplace:item_detail' req.item.pk %}" class="btn btn-outline btn-sm">View Item</a>
+                    
+                    {% if req.status == 'accepted' %}
+                    <!-- Complete Deal Action -->
+                    <form method="POST" action="{% url 'marketplace:complete_transaction' req.pk %}" style="display: inline;" onsubmit="return confirm('Have you completed the physical inspection, payment, and item handover?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-sm">✅ Mark Deal Completed</button>
+                    </form>
+                    {% endif %}
+
+                    {% if req.status == 'pending' %}
+                    <form method="POST" action="{% url 'marketplace:cancel_request' req.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to cancel this request?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline btn-sm" style="color: #dc2626; border-color: #fca5a5;">Cancel Request</button>
+                    </form>
+                    {% endif %}
+
+                    {% if req.status == 'completed' %}
+                        {% if req.review %}
+                        <span class="badge" style="background-color: #fef3c7; color: #b45309; padding: 6px 12px;">Rated {{ req.review.rating }}★</span>
+                        {% else %}
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openReviewModal('{{ req.pk }}', '{{ req.seller.first_name|default:req.seller.username }}', '{{ req.item.title }}')">⭐ Rate Seller</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- REVIEW MODAL -->
+        <div id="reviewModal" class="modal-overlay" style="display: none;">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h3>Rate & Review Seller</h3>
+                    <button type="button" class="close-modal-btn" onclick="closeReviewModal()">&times;</button>
+                </div>
+                <form id="reviewForm" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <p id="reviewTargetText" style="color: #475569; font-size: 14px; margin-bottom: 15px;"></p>
+                        
+                        <div class="form-group">
+                            <label for="ratingSelect">Your Rating</label>
+                            <select name="rating" id="ratingSelect" class="form-input" required>
+                                <option value="5">⭐⭐⭐⭐⭐ 5 - Excellent (Punctual, item as described)</option>
+                                <option value="4">⭐⭐⭐⭐ 4 - Good (Smooth transaction)</option>
+                                <option value="3">⭐⭐⭐ 3 - Average (Okay experience)</option>
+                                <option value="2">⭐⭐ 2 - Below Average</option>
+                                <option value="1">⭐ 1 - Poor</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="reviewComment">Feedback <span style="font-weight: normal; color: #64748b;">(Optional)</span></label>
+                            <textarea name="comment" id="reviewComment" rows="3" class="form-input" placeholder="e.g. Friendly seller, book was in great condition, met right on time."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeReviewModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+        function openReviewModal(reqId, sellerName, itemTitle) {
+            const form = document.getElementById('reviewForm');
+            form.action = `/requests/${reqId}/review/`;
+            document.getElementById('reviewTargetText').innerHTML = `How was your transaction with <strong>${sellerName}</strong> for <em>${itemTitle}</em>?`;
+            document.getElementById('reviewModal').style.display = 'flex';
+        }
+        function closeReviewModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+        }
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('reviewModal');
+            if (e.target === modal) modal.style.display = 'none';
+        });
+        </script>
+        {% else %}
+        <div class="empty-state text-center">
+            <span class="empty-icon">📤</span>
+            <h3>No requests sent yet</h3>
+            <p>When you request to buy, rent, or exchange an item on the marketplace, your active requests will be tracked right here.</p>
+            <div style="margin-top: 20px;">
+                <a href="{% url 'marketplace:marketplace' %}" class="btn btn-primary">Browse Marketplace</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - UniMart V2{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 600px;">
+        <a href="{% url 'marketplace:student_dashboard' %}" class="btn btn-outline btn-sm" style="margin-bottom: 20px;">&larr; Back to Dashboard</a>
+
+        <div class="form-card">
+            <div class="text-center" style="margin-bottom: 25px;">
+                <span class="badge badge-accent">Christ University Student Details</span>
+                <h2>Edit Profile</h2>
+                <p style="color: #64748b; font-size: 14px;">Update your contact information and campus details</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Readonly Registration Number -->
+                <div class="form-group">
+                    <label>Registration Number <span style="font-size: 11px; color: #64748b;">(Permanently Locked)</span></label>
+                    <input type="text" class="form-input" value="{{ profile.registration_number }}" disabled style="background-color: #f1f5f9; cursor: not-allowed; color: #64748b;">
+                </div>
+
+                <!-- Readonly University Email -->
+                <div class="form-group">
+                    <label>University Email <span style="font-size: 11px; color: #64748b;">(Verified)</span></label>
+                    <input type="text" class="form-input" value="{{ profile.university_email }}" disabled style="background-color: #f1f5f9; cursor: not-allowed; color: #64748b;">
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">Full Name <span class="required">*</span></label>
+                    <input type="text" name="full_name" id="fullName" class="form-input" value="{{ profile.full_name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Contact Phone Number (10 digits) <span class="required">*</span></label>
+                    <input type="text" name="phone_number" id="phoneNumber" class="form-input" value="{{ profile.phone_number }}" maxlength="10" minlength="10" pattern="\d{10}" required>
+                    <small style="color: #64748b; font-size: 12px;">Only shared with other students after a transaction request is accepted.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="dept">Department</label>
+                    <input type="text" name="department" id="dept" class="form-input" value="{{ profile.department }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="course">Course</label>
+                    <input type="text" name="course" id="course" class="form-input" value="{{ profile.course }}">
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 25px;">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Save Changes</button>
+                    <a href="{% url 'marketplace:student_dashboard' %}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}UniMart - Christ University Student Marketplace{% endblock %}
+
+{% block content %}
+
+<!-- 1. HERO SECTION -->
+<section class="hero-modern">
+    <!-- Subtle decorative backdrop shapes -->
+    <div class="hero-bg-shapes" aria-hidden="true">
+        <span class="hero-blob-left"></span>
+        <span class="hero-blob-right"></span>
+    </div>
+
+    <div class="container hero-grid">
+        <!-- Left Column: Copy, Search & Mode Pills -->
+        <div class="hero-left">
+            <h1 class="hero-title-modern">
+                Your Campus<br>
+                Marketplace for<br>
+                <span class="hero-highlight">
+                    Everything.
+                    <svg class="hero-brush-underline" viewBox="0 0 260 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M4 13.5C68 4.5 182 2.5 256 10.5" stroke="#6342ff" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                </span>
+            </h1>
+
+            <p class="hero-subtitle-modern">
+                Buy. Rent. Exchange. &mdash; All in one place,<br>
+                for the Christ University community.
+            </p>
+
+            <!-- Floating Search Bar Capsule -->
+            <div class="search-capsule-wrapper">
+                <form method="GET" action="{% url 'marketplace:marketplace' %}" class="search-capsule-form">
+                    <span class="search-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </span>
+                    <input type="text" name="q" id="searchInput" class="search-capsule-input" placeholder="Search for textbooks, calculators, lab coats...">
+                    <button type="submit" class="search-capsule-btn">Search</button>
+                </form>
+            </div>
+
+            <!-- 3 Campus Marketplace Mode Pills -->
+            <div class="hero-trust-pills">
+                <a href="{% url 'marketplace:buy' %}" class="trust-pill" title="Browse items for sale">
+                    <span class="trust-icon">🏷️</span>
+                    <span>Buy &amp; Sell</span>
+                </a>
+                <a href="{% url 'marketplace:rent' %}" class="trust-pill" title="Short-term equipment rentals">
+                    <span class="trust-icon">⏱️</span>
+                    <span>Rent by Day</span>
+                </a>
+                <a href="{% url 'marketplace:exchange' %}" class="trust-pill" title="Student peer barter">
+                    <span class="trust-icon">🔄</span>
+                    <span>Direct Exchange</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Column: 3D Campus Marketplace Collage -->
+        <div class="hero-right" aria-hidden="true">
+            <div class="hero-collage-stage">
+                <!-- Soft Glow Backdrop Ring -->
+                <div class="collage-glow-ring"></div>
+
+                <!-- Floating Sparkles matching reference -->
+                <span class="collage-sparkle sp-1">✦</span>
+                <span class="collage-sparkle sp-2">✦</span>
+                <span class="collage-sparkle sp-3">•</span>
+
+                <!-- 3D Product Collage Artwork -->
+                <div class="hero-3d-wrapper">
+                    <img src="{% static 'images/ui/hero_3d_collage.png' %}" alt="UniMart Campus 3D Collage" class="hero-3d-img">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smooth Curved Wave Divider -->
+    <div class="hero-wave-bottom" aria-hidden="true">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+            <path fill="#ffffff" d="M0,32 C320,86 720,80 1080,36 C1260,14 1370,10 1440,22 L1440,80 L0,80 Z"></path>
+        </svg>
+    </div>
+</section>
+
+
+<!-- 2. EXPLORE CATEGORIES (Balanced 3 + 4 Grid for all 7 Categories) -->
+<section class="section section-categories-modern" id="categories">
+    <div class="container">
+        <div class="categories-heading-wrap">
+            <div class="heading-rule-row">
+                <span class="heading-line"></span>
+                <h2>Explore Categories</h2>
+                <span class="heading-line"></span>
+            </div>
+            <p>Find exactly what you need, faster.</p>
+        </div>
+
+        <div class="categories-grid-modern">
+            <!-- 1. Books & Study Materials (Row 1 - Span 4) -->
+            <a href="{% url 'marketplace:marketplace' %}?category=1" class="cat-card-modern cat-span-4 cat-bg-books">
+                <div class="cat-visual">
+                    <img src="{% static 'images/ui/cat_books.png' %}" alt="Books &amp; Study Materials" class="cat-3d-thumb">
+                </div>
+                <div class="cat-body">
+                    <h3>Books &amp; Study Materials</h3>
+                    <p>Textbooks, notes, and more...</p>
+                </div>
+                <span class="cat-arrow-btn" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <!-- 2. Electronics (Row 1 - Span 4) -->
+            <a href="{% url 'marketplace:marketplace' %}?category=2" class="cat-card-modern cat-span-4 cat-bg-electronics">
+                <div class="cat-visual">
+                    <img src="{% static 'images/ui/cat_electronics.png' %}" alt="Electronics" class="cat-3d-thumb">
+                </div>
+                <div class="cat-body">
+                    <h3>Electronics</h3>
+                    <p>Laptops, gadgets and accessories...</p>
+                </div>
+                <span class="cat-arrow-btn" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <!-- 3. Furniture (Row 1 - Span 4) -->
+            <a href="{% url 'marketplace:marketplace' %}?category=3" class="cat-card-modern cat-span-4 cat-bg-furniture">
+                <div class="cat-visual">
+                    <img src="{% static 'images/ui/cat_furniture.png' %}" alt="Furniture" class="cat-3d-thumb">
+                </div>
+                <div class="cat-body">
+                    <h3>Furniture</h3>
+                    <p>Chairs, tables and more...</p>
+                </div>
+                <span class="cat-arrow-btn" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <!-- 4. Fashion & Accessories (Row 2 - Span 3) -->
+            <a href="{% url 'marketplace:marketplace' %}?category=4" class="cat-card-modern cat-span-3 cat-bg-fashion">
+                <div class="cat-visual">
+                    <img src="{% static 'images/ui/cat_fashion.png' %}" alt="Fashion &amp; Accessories" class="cat-3d-thumb">
+                </div>
+                <div class="cat-body">
+                    <h3>Fashion &amp; Accessories</h3>
+                    <p>Look good, feel good...</p>
+                </div>
+                <span class="cat-arrow-btn" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <!-- 5. Sports & Fitness (Row 2 - Span 3) -->
+            <a href="{% url 'marketplace:marketplace' %}?category=5" class="cat-card-modern cat-span-3 cat-bg-sports">
+                <div class="cat-visual">
+                    <img src="{% static 'images/ui/cat_sports.png' %}" alt="Sports &amp; Fitness" class="cat-3d-thumb">
+                </div>
+                <div class="cat-body">
+                    <h3>Sports &amp; Fitness</h3>
+                    <p>Gear up for games and fitness...</p>
+                </div>
+                <span class="cat-arrow-btn" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <!-- 6. Vehicles & Travel (Row 2 - Span 3) -->
+            <a href="{% url 'marketplace:marketplace' %}?category=6" class="cat-card-modern cat-span-3 cat-bg-vehicles">
+                <div class="cat-visual">
+                    <img src="{% static 'images/ui/cat_vehicles.png' %}" alt="Vehicles &amp; Travel" class="cat-3d-thumb">
+                </div>
+                <div class="cat-body">
+                    <h3>Vehicles &amp; Travel</h3>
+                    <p>Cycles, scooters &amp; travel gear...</p>
+                </div>
+                <span class="cat-arrow-btn" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <!-- 7. Others (Row 2 - Span 3) -->
+            <a href="{% url 'marketplace:marketplace' %}?category=7" class="cat-card-modern cat-span-3 cat-bg-others">
+                <div class="cat-visual">
+                    <img src="{% static 'images/ui/cat_others.png' %}" alt="Others" class="cat-3d-thumb">
+                </div>
+                <div class="cat-body">
+                    <h3>Others</h3>
+                    <p>Dorm decor, kits and more...</p>
+                </div>
+                <span class="cat-arrow-btn" aria-hidden="true">&rarr;</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<!-- 3. TRENDING ON UNIMART -->
+<section class="section section-trending" id="marketplace">
+    <div class="container">
+        <div class="trending-header">
+            <div class="trending-title-group">
+                <span class="trending-flame-badge" aria-hidden="true">🔥</span>
+                <div>
+                    <h2>Trending on UniMart</h2>
+                    <p>Popular choices. Great deals.</p>
+                </div>
+            </div>
+            <a href="{% url 'marketplace:marketplace' %}" class="btn-view-all-pill">
+                View All Products <span aria-hidden="true">&rarr;</span>
+            </a>
+        </div>
+
+        <div class="products-grid">
+            {% if recent_items %}
+                {% for item in recent_items %}
+                    {% include "marketplace/components/product_card.html" with item=item %}
+                {% endfor %}
+            {% else %}
+                <div class="empty-state text-center" style="grid-column: 1 / -1; padding: 50px 20px;">
+                    <span class="empty-icon">📦</span>
+                    <h3>No items listed yet</h3>
+                    <p>Be the first student to list a textbook, gadget, or hostel essential!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
