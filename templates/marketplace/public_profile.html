@@ -7,9 +7,13 @@
     <div class="container" style="max-width: 960px;">
         <!-- Profile Banner Card -->
         <div class="profile-header-card">
+            {% if profile.profile_picture %}
+            <img src="{{ profile.profile_picture }}" alt="{{ profile.full_name|default:target_user.username }}" class="profile-avatar-large" style="object-fit: cover; border-radius: 50%;">
+            {% else %}
             <div class="profile-avatar-large">
                 👤
             </div>
+            {% endif %}
             
             <div class="profile-main-info">
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">

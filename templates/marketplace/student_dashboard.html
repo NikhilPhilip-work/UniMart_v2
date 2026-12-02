@@ -8,7 +8,11 @@
         <!-- Top Profile Bar -->
         <div class="dashboard-banner">
             <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+                {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture }}" alt="{{ profile.full_name|default:user.username }}" class="dashboard-avatar" style="object-fit: cover; border-radius: 50%;">
+                {% else %}
                 <div class="dashboard-avatar">👤</div>
+                {% endif %}
                 <div>
                     <span class="badge badge-accent">Christ University Student Hub</span>
                     <h1 style="font-size: 26px; color: #0f172a; margin-top: 4px;">Welcome back, {{ profile.full_name|default:user.username }}!</h1>

@@ -10,6 +10,7 @@ class StudentProfile(models.Model):
     phone_number = models.CharField(max_length=10)
     department = models.CharField(max_length=150)
     course = models.CharField(max_length=150)
+    profile_picture = models.CharField(max_length=255, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -17,6 +18,10 @@ class StudentProfile(models.Model):
 
     def __str__(self):
         return f"{self.full_name} ({self.registration_number})"
+
+    @property
+    def has_profile_picture(self):
+        return bool(self.profile_picture and self.profile_picture.strip())
 
 
 class Category(models.Model):

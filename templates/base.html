@@ -74,7 +74,11 @@
                     {% else %}
                     <a href="{% url 'marketplace:list_item' %}" class="btn-nav-cta">+ List an Item</a>
                     <a href="{% url 'marketplace:student_dashboard' %}" class="nav-dashboard-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}" title="Open Student Dashboard">
+                        {% if user.studentprofile.profile_picture %}
+                        <img src="{{ user.studentprofile.profile_picture }}" alt="{{ user.username }}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover; margin-right: 2px;">
+                        {% else %}
                         <span class="dash-icon">📊</span>
+                        {% endif %}
                         <span class="dash-text">Dashboard</span>
                         <span class="dash-user-badge">{{ user.first_name|default:user.username }}</span>
                     </a>

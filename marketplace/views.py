@@ -1166,6 +1166,30 @@ def edit_my_profile_view(request):
             return render(request, 'marketplace/edit_profile.html', {'profile': profile})
 
         if profile:
+            # Handle photo removal if requested
+            if request.POST.get('remove_picture') == '1':
+                profile.profile_picture = None
+
+            # Handle photo upload
+            pic_file = request.FILES.get('profile_picture')
+            if pic_file:
+                ext = os.path.splitext(pic_file.name)[1].lower()
+                if ext not in ['.jpg', '.jpeg', '.png', '.webp']:
+                    messages.error(request, "Invalid image format. Allowed formats: JPG, PNG, WebP.")
+                    return render(request, 'marketplace/edit_profile.html', {'profile': profile})
+                if pic_file.size > 2 * 1024 * 1024:
+                    messages.error(request, "Profile picture size must not exceed 2MB.")
+                    return render(request, 'marketplace/edit_profile.html', {'profile': profile})
+
+                upload_dir = os.path.join(settings.MEDIA_ROOT, 'profiles')
+                os.makedirs(upload_dir, exist_ok=True)
+                unique_filename = f"{uuid.uuid4().hex[:10]}_{pic_file.name.replace(' ', '_')}"
+                saved_path = os.path.join(upload_dir, unique_filename)
+                with open(saved_path, 'wb+') as destination:
+                    for chunk in pic_file.chunks():
+                        destination.write(chunk)
+                profile.profile_picture = f"/media/profiles/{unique_filename}"
+
             profile.full_name = full_name
             profile.phone_number = phone_number
             profile.department = department

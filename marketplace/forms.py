@@ -1,5 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from .models import StudentProfile, Category, Item
 
 # Department choices based on Christ University structure
@@ -84,6 +86,18 @@ class RegisterForm(forms.Form):
         cleaned_data = super().clean()
         password = cleaned_data.get('password')
         confirm_password = cleaned_data.get('confirm_password')
+
+        if password:
+            temp_user = User(
+                username=cleaned_data.get('registration_number', ''),
+                email=cleaned_data.get('university_email', ''),
+                first_name=cleaned_data.get('full_name', ''),
+            )
+            try:
+                validate_password(password, user=temp_user)
+            except ValidationError as exc:
+                for msg in exc.messages:
+                    self.add_error('password', msg)
 
         if password and confirm_password and password != confirm_password:
             self.add_error('confirm_password', 'Passwords do not match.')
