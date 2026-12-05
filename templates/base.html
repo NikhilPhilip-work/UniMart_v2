@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Main CSS -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=30">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=31">
 </head>
 <body class="site-body {% block body_class %}{% endblock %}">
 
@@ -63,6 +63,19 @@
                 <li><a href="{% url 'marketplace:about' %}" class="nav-pill-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
                 <li><a href="{% url 'marketplace:contact' %}" class="nav-pill-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a></li>
                 {% endif %}
+                <li class="mobile-only-nav-actions">
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff %}
+                        <a href="{% url 'marketplace:logout' %}" class="nav-pill-link" style="color: #dc2626;">Logout ({{ user.username }})</a>
+                        {% else %}
+                        <a href="{% url 'marketplace:student_dashboard' %}" class="nav-pill-link">📊 Dashboard ({{ user.first_name|default:user.username }})</a>
+                        <a href="{% url 'marketplace:logout' %}" class="nav-pill-link" style="color: #dc2626;">Logout</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'marketplace:login' %}" class="nav-pill-link">Login</a>
+                        <a href="{% url 'marketplace:register' %}" class="nav-pill-link" style="color: #6342ff; font-weight: 700;">Register</a>
+                    {% endif %}
+                </li>
             </ul>
 
             <!-- Right Side Actions -->

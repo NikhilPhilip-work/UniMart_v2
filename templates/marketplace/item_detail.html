@@ -178,6 +178,14 @@
                             </div>
                             {% endif %}
                         </div>
+                        {% elif item.is_available == 0 %}
+                        <div class="request-status-card" style="padding: 14px; border-radius: 14px; border: 1px solid #fecaca; background-color: #fef2f2; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                            <div>
+                                <span style="color: #b91c1c; font-size: 13px; font-weight: 700;">🚫 Sold / Off-Market</span>
+                                <p style="color: #7f1d1d; font-size: 12px; margin-top: 2px;">This item is no longer available for new requests.</p>
+                            </div>
+                            <a href="{% url 'marketplace:purchase_history' %}" class="btn btn-outline btn-sm" style="border-radius: 9999px; white-space: nowrap;">Purchase History</a>
+                        </div>
                         {% else %}
                         <!-- Trigger Modal Button matching Reference Mockup -->
                         <button type="button" class="btn-detail-action" onclick="openRequestModal()">
@@ -205,7 +213,7 @@
         </div>
 
         <!-- REQUEST MODAL -->
-        {% if user.is_authenticated and user != item.seller and not existing_request %}
+        {% if user.is_authenticated and user != item.seller and not existing_request and item.is_available == 1 %}
         <div id="requestModal" class="modal-overlay" style="display: none;">
             <div class="modal-box">
                 <div class="modal-header">

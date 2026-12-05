@@ -2937,8 +2937,13 @@ ul {
     border-radius: 9999px;
     font-size: 13.5px;
     font-weight: 700;
+    white-space: nowrap;
     box-shadow: 0 6px 16px rgba(99, 66, 255, 0.32);
     transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mobile-only-nav-actions {
+    display: none;
 }
 
 .btn-nav-cta:hover {
@@ -3816,6 +3821,37 @@ ul {
 
     .navbar-pill .nav-links.active {
         display: flex;
+    }
+
+    html, body {
+        overflow-x: hidden;
+    }
+
+    .navbar-pill {
+        padding: 10px 14px;
+    }
+
+    .nav-buttons .nav-login-link,
+    .nav-buttons .btn-nav-register,
+    .nav-buttons .nav-dashboard-link,
+    .nav-buttons .nav-logout-btn,
+    .nav-buttons .user-greeting {
+        display: none;
+    }
+
+    .btn-nav-cta {
+        padding: 7px 12px;
+        font-size: 12.5px;
+    }
+
+    .mobile-only-nav-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 10px;
+        margin-top: 6px;
+        width: 100%;
     }
 }
 
