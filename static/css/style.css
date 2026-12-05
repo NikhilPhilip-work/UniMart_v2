@@ -3825,10 +3825,51 @@ ul {
 
     html, body {
         overflow-x: hidden;
+        max-width: 100vw;
+    }
+
+    .hero-modern,
+    .buy-hub-header,
+    .item-detail-page,
+    .hero-collage-stage {
+        overflow-x: hidden;
+        max-width: 100%;
+    }
+
+    .collage-glow-ring,
+    .hub-ambient-glow {
+        max-width: 90vw;
+    }
+
+    .hub-building-wrapper {
+        display: none;
+    }
+
+    .hero-search-pill,
+    .hub-search-pill {
+        width: 100%;
+        max-width: 100%;
+        padding: 4px 5px 4px 12px;
+    }
+
+    .hero-search-pill input,
+    .hub-search-pill input {
+        min-width: 0;
+        font-size: 13.5px;
     }
 
     .navbar-pill {
-        padding: 10px 14px;
+        padding: 8px 12px;
+    }
+
+    .navbar-pill .logo {
+        font-size: 17px;
+        gap: 6px;
+    }
+
+    .nav-buttons {
+        gap: 8px;
+        flex-shrink: 0;
     }
 
     .nav-buttons .nav-login-link,
@@ -3840,8 +3881,9 @@ ul {
     }
 
     .btn-nav-cta {
-        padding: 7px 12px;
-        font-size: 12.5px;
+        padding: 7px 11px;
+        font-size: 12px;
+        white-space: nowrap;
     }
 
     .mobile-only-nav-actions {
