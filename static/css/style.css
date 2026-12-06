@@ -2223,11 +2223,21 @@ ul {
 
 @media (max-width: 900px) {
     .detail-main-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .detail-gallery-card,
+    .detail-info-card {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .detail-container {
+        padding: 0 14px;
     }
 
     .main-image-viewport {
-        height: 300px;
+        height: 280px;
     }
 
     .similar-products-grid {
@@ -5497,4 +5507,350 @@ ul {
     text-align: center;
     font-size: 13px;
     color: #64748b;
+}
+
+
+/* ==========================================================================
+   ISOLATED MOBILE RESPONSIVE OVERRIDES (<= 768px & <= 480px)
+   Desktop (> 768px) remains 100% untouched.
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* Global Mobile Container & Overflow Protection */
+    html, body {
+        overflow-x: hidden;
+        max-width: 100vw;
+    }
+
+    .container {
+        padding: 0 12px;
+    }
+
+    /* 1. Compact Header */
+    .header-wrapper {
+        top: 8px;
+        padding: 0 10px;
+    }
+
+    .navbar-pill {
+        padding: 8px 12px;
+        border-radius: 14px;
+    }
+
+    .navbar-pill .logo {
+        font-size: 17px;
+        gap: 6px;
+    }
+
+    .btn-nav-cta {
+        padding: 7px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .menu-toggle {
+        font-size: 22px;
+        padding: 2px 4px;
+    }
+
+    /* 2. Compact Hero Section */
+    .hero-modern {
+        padding: 16px 0 32px;
+    }
+
+    .hero-grid {
+        gap: 14px;
+    }
+
+    .hero-title-modern {
+        font-size: 28px;
+        line-height: 1.15;
+        margin-bottom: 8px;
+    }
+
+    .hero-brush-underline {
+        height: 10px;
+        bottom: -4px;
+    }
+
+    .hero-subtitle-modern {
+        font-size: 13.5px;
+        line-height: 1.45;
+        margin-bottom: 14px;
+    }
+
+    .hero-collage-stage {
+        min-height: 170px;
+        height: 185px;
+        transform: none;
+    }
+
+    .hero-3d-img {
+        max-height: 175px;
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+    }
+
+    .collage-glow-ring {
+        width: 210px;
+        height: 210px;
+    }
+
+    .hero-wave-bottom {
+        height: 24px;
+    }
+
+    /* 3. Compact Search & Quick Actions */
+    .hero-modern .search-capsule-wrapper {
+        margin: 0 auto 12px;
+        max-width: 100%;
+    }
+
+    .hero-modern .search-capsule-form {
+        padding: 4px 5px 4px 12px;
+    }
+
+    .hero-modern .search-capsule-input {
+        min-width: 0;
+        font-size: 13px;
+        padding: 8px 6px;
+    }
+
+    .hero-modern .search-capsule-btn {
+        padding: 8px 15px;
+        font-size: 12.5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .hero-trust-pills {
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .trust-pill {
+        padding: 6px 11px;
+        font-size: 12px;
+    }
+
+    /* 4. Compact 2-Column Categories Grid */
+    .section-categories-modern {
+        padding: 22px 0;
+    }
+
+    .categories-heading-wrap {
+        margin-bottom: 14px;
+    }
+
+    .categories-heading-wrap h2 {
+        font-size: 20px;
+    }
+
+    .categories-grid-modern {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .cat-span-4,
+    .cat-span-3 {
+        grid-column: span 1;
+    }
+
+    .cat-card-modern {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 12px 10px;
+        gap: 8px;
+        min-height: 112px;
+        border-radius: 16px;
+    }
+
+    .cat-3d-thumb {
+        width: 48px;
+        height: 48px;
+    }
+
+    .cat-body {
+        padding-right: 0;
+    }
+
+    .cat-body h3 {
+        font-size: 13px;
+        margin-bottom: 2px;
+    }
+
+    .cat-body p {
+        font-size: 11px;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .cat-arrow-btn {
+        top: 8px;
+        right: 8px;
+        bottom: auto;
+        width: 22px;
+        height: 22px;
+        font-size: 11px;
+    }
+
+    /* 5. Trending on UniMart: Proper 2-Column Product Grid */
+    .section-trending {
+        padding: 22px 0 34px;
+    }
+
+    .trending-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .trending-flame-badge {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .trending-header h2 {
+        font-size: 18px;
+    }
+
+    .trending-header p {
+        font-size: 11.5px;
+    }
+
+    .btn-view-all-pill {
+        padding: 6px 11px;
+        font-size: 11.5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    .product-card {
+        padding: 8px !important;
+        border-radius: 14px !important;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .product-image {
+        height: 125px !important;
+        border-radius: 10px;
+    }
+
+    .card-condition-badge {
+        top: 6px;
+        right: 6px;
+        font-size: 9.5px;
+        padding: 2px 7px;
+    }
+
+    .product-info {
+        padding: 8px 2px 2px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .card-title {
+        font-size: 13px;
+        line-height: 1.25;
+        margin-bottom: 4px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 32px;
+    }
+
+    .card-meta-line {
+        margin-bottom: 6px;
+    }
+
+    .card-category-pill {
+        font-size: 9px;
+        padding: 2px 7px;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .item-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 6px;
+    }
+
+    .item-price {
+        font-size: 14px;
+    }
+
+    .btn-card-details {
+        width: 100%;
+        justify-content: center;
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+    /* 6. Compact Footer */
+    .footer-modern {
+        padding: 30px 0 18px;
+    }
+
+    .footer-grid-modern {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 12px;
+    }
+
+    .footer-col:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .footer-col h4 {
+        font-size: 13.5px;
+        margin-bottom: 8px;
+    }
+
+    .footer-col ul li {
+        margin-bottom: 5px;
+        font-size: 12.5px;
+    }
+
+    .footer-bottom-modern {
+        padding-top: 14px;
+        font-size: 11.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-title-modern {
+        font-size: 25px;
+    }
+
+    .hero-subtitle-modern {
+        font-size: 13px;
+    }
+
+    .product-image {
+        height: 115px !important;
+    }
+
+    .products-grid {
+        gap: 9px !important;
+    }
 }
